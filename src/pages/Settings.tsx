@@ -44,8 +44,9 @@ export default function Settings() {
     <DashboardShell title="Settings">
       <div className="space-y-4">
         <form
+          id="profile"
           onSubmit={handleSaveProfile}
-          className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]"
+          className="scroll-mt-20 rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]"
         >
           <h2 className="text-sm font-bold text-[#09192F] dark:text-white">Profile</h2>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -1,4 +1,4 @@
-import { Bell, Menu, Plus, Search } from 'lucide-react';
+import { Bell, HelpCircle, Home, Menu, Plus, Search, Settings as SettingsIcon, User } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
@@ -129,28 +129,56 @@ export function DashboardShell({
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-44 rounded-2xl border border-[#EBEAE6] bg-white p-1.5 shadow-[0_12px_32px_rgba(9,25,47,0.08)] dark:border-slate-500/75 dark:bg-[#2A374C]">
-                  <Link
-                    to="/settings"
-                    onClick={() => setProfileOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
-                  >
-                    Settings
-                  </Link>
-                  <Link
-                    to="/help"
-                    onClick={() => setProfileOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
-                  >
-                    Help Center
-                  </Link>
-                  <Link
-                    to="/"
-                    onClick={() => setProfileOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
-                  >
-                    Home
-                  </Link>
+                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#EBEAE6] bg-white p-1.5 shadow-[0_12px_32px_rgba(9,25,47,0.08)] dark:border-slate-500/75 dark:bg-[#2A374C]">
+                  <div className="flex items-center gap-2.5 border-b border-[#EBEAE6] px-3 py-2.5 dark:border-slate-600/80">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#09192F] text-xs font-semibold text-white dark:bg-amber-500 dark:text-[#09192F]">
+                      {(user?.name || 'U').slice(0, 1).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-[#09192F] dark:text-white">
+                        {user?.name || 'Account'}
+                      </p>
+                      {(user?.email || user?.role) && (
+                        <p className="truncate text-[11px] text-[#5B6472] dark:text-slate-400">
+                          {user.email || user.role}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-1 space-y-0.5">
+                    <Link
+                      to="/settings#profile"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      <User className="h-3.5 w-3.5 opacity-75" />
+                      <span>Profile</span>
+                    </Link>
+                    <Link
+                      to="/settings"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      <SettingsIcon className="h-3.5 w-3.5 opacity-75" />
+                      <span>Settings</span>
+                    </Link>
+                    <Link
+                      to="/help"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      <HelpCircle className="h-3.5 w-3.5 opacity-75" />
+                      <span>Help Center</span>
+                    </Link>
+                    <Link
+                      to="/"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      <Home className="h-3.5 w-3.5 opacity-75" />
+                      <span>Home</span>
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>

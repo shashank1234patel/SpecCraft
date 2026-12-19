@@ -157,6 +157,98 @@
   animation: sc-soft-float 4.5s ease-in-out infinite;
 }
 
+@keyframes sc-section-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sc-section-enter {
+  animation: sc-section-fade 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sc-item-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.sc-item-in {
+  animation: sc-item-slide 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sc-word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.sc-word-in {
+  display: inline-block;
+  animation: sc-word-rise 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sc-line-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.sc-underline-draw {
+  transform-origin: left center;
+  animation: sc-line-draw 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+@keyframes sc-hero-media {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.sc-hero-media-in {
+  animation: sc-hero-media 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+@keyframes sc-ambient-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) scale(1.05);
+  }
+}
+
+.sc-ambient-orb {
+  animation: sc-ambient-drift 10s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

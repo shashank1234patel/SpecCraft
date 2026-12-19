@@ -9,7 +9,7 @@ import {
   ListChecks,
   Sparkles,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Footer } from '../components/Footer';
 import { Navbar } from '../components/Navbar';
@@ -106,6 +106,36 @@ const FAQS = [
   },
 ];
 
+const HERO_LINE_1 = ['Transform', 'Your', 'Ideas', 'Into'];
+const HERO_LINE_2 = ['Professional', 'SRS', 'Documents.'];
+
+function useRevealOnScroll<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, visible };
+}
+
 export default function Home() {
   const { user } = useApp();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -113,6 +143,10 @@ export default function Home() {
   const [paused, setPaused] = useState<boolean>(false);
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
   const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
+
+  const howReveal = useRevealOnScroll<HTMLElement>();
+  const featuresReveal = useRevealOnScroll<HTMLElement>();
+  const faqReveal = useRevealOnScroll<HTMLElement>();
 
   // Subtle interactive step cycling matching the animated document workflow theme
   useEffect(() => {
@@ -128,25 +162,58 @@ export default function Home() {
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-        {/* Hero — asymmetric 2-column split matching reference placement with SpecCraft colors & exact text */}
+        {/* Hero — gentle word-by-word entrance + soft ambient orbs + floating illustration */}
         <section className="sc-animate-rise relative overflow-hidden rounded-[28px] border border-[#EBEAE6] bg-white px-7 py-14 shadow-[0_6px_30px_rgba(9,25,47,0.04)] sm:px-12 lg:px-16 lg:py-20 dark:border-slate-600/80 dark:bg-[#2A374C]">
+          {/* Soft ambient floating glow accents */}
+          <div
+            aria-hidden="true"
+            className="sc-ambient-orb pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#FFF0CF]/65 blur-3xl dark:bg-amber-500/10"
+          />
+          <div
+            aria-hidden="true"
+            className="sc-ambient-orb pointer-events-none absolute -bottom-24 -left-12 h-56 w-56 rounded-full bg-[#E8F2FF]/60 blur-3xl dark:bg-blue-400/10"
+            style={{ animationDelay: '-4s' }}
+          />
+
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
             {/* Left column: left-aligned two-tone bold headline + pill CTAs */}
             <div className="relative z-10 text-left lg:col-span-7">
-              <h1 className="sc-animate-rise sc-delay-1 text-[clamp(2.4rem,4.8vw,3.9rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#09192F] dark:text-white">
-                Transform Your Ideas Into{' '}
-                <span className="text-[#F59E0B] dark:text-amber-400">
-                  Professional SRS Documents.
+              <h1 className="text-[clamp(2.4rem,4.8vw,3.9rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#09192F] dark:text-white">
+                <span className="inline-flex flex-wrap gap-x-[0.26em]">
+                  {HERO_LINE_1.map((word, idx) => (
+                    <span
+                      key={word}
+                      className="sc-word-in"
+                      style={{ animationDelay: `${60 + idx * 70}ms` }}
+                    >
+                      {word}
+                    </span>
+                  ))}
+                </span>{' '}
+                <span className="relative inline-flex flex-wrap gap-x-[0.26em] text-[#F59E0B] dark:text-amber-400">
+                  {HERO_LINE_2.map((word, idx) => (
+                    <span
+                      key={word}
+                      className="sc-word-in"
+                      style={{ animationDelay: `${360 + idx * 80}ms` }}
+                    >
+                      {word}
+                    </span>
+                  ))}
+                  <span
+                    aria-hidden="true"
+                    className="sc-underline-draw absolute right-0 -bottom-1 left-0 h-[3px] rounded-full bg-[#F59E0B]/45 dark:bg-amber-400/45"
+                  />
                 </span>
               </h1>
 
-              <div className="sc-animate-rise sc-delay-2 mt-9 flex flex-wrap items-center gap-3">
+              <div className="sc-animate-rise sc-delay-4 mt-9 flex flex-wrap items-center gap-3">
                 <Link
                   to={user ? '/projects/new' : '/login'}
-                  className="group inline-flex items-center gap-2 rounded-full bg-[#09192F] px-6 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(9,25,47,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#132C4E] whitespace-nowrap dark:bg-blue-500 dark:hover:bg-blue-600"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#09192F] px-6 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(9,25,47,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#132C4E] hover:shadow-[0_10px_22px_rgba(9,25,47,0.2)] whitespace-nowrap dark:bg-blue-500 dark:hover:bg-blue-600"
                 >
                   <span>Generate Your First SRS</span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
                 <a
                   href="#features"
@@ -157,9 +224,9 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right column: editorial 3D illustration of ideas, blueprints, checklists, and SRS documents */}
-            <div className="sc-animate-rise sc-delay-2 relative flex items-center justify-center lg:col-span-5 lg:justify-end">
-              <div className="sc-float-slow relative w-full max-w-[400px] lg:max-w-[460px]">
+            {/* Right column: editorial 3D illustration with gentle entrance + soft hover lift */}
+            <div className="sc-hero-media-in relative flex items-center justify-center lg:col-span-5 lg:justify-end">
+              <div className="sc-float-slow relative w-full max-w-[400px] transition-transform duration-500 ease-out hover:scale-[1.03] lg:max-w-[460px]">
                 <img
                   src="/src/assets/images/hero_srs_documents_1797685995937.jpg"
                   alt="Software ideas transforming into structured SRS documents and checklists"
@@ -170,10 +237,13 @@ export default function Home() {
           </div>
         </section>
 
-        {/* How it works — clean left-aligned header + horizontal stepper + active detail card */}
+        {/* How it works — scroll reveal + smooth active step crossfade */}
         <section
+          ref={howReveal.ref}
           id="how-it-works"
-          className="sc-animate-rise sc-delay-2 mt-12"
+          className={`mt-12 transition-all duration-700 ease-out ${
+            howReveal.visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+          }`}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
@@ -200,7 +270,12 @@ export default function Home() {
                     key={step.number}
                     type="button"
                     onClick={() => setActiveStep(idx)}
-                    className={`flex flex-1 items-center gap-3 rounded-full px-4 py-2.5 text-left transition-all duration-200 ${
+                    style={{
+                      transitionDelay: howReveal.visible ? `${idx * 45}ms` : '0ms',
+                    }}
+                    className={`flex flex-1 items-center gap-3 rounded-full px-4 py-2.5 text-left transition-all duration-300 ${
+                      howReveal.visible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
+                    } ${
                       isActive
                         ? 'bg-[#FFF9EE] dark:bg-amber-900/30'
                         : 'hover:bg-[#FAF9F6] dark:hover:bg-slate-700/50'
@@ -209,7 +284,7 @@ export default function Home() {
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                         isActive
-                          ? 'sc-active-ring bg-[#F59E0B] text-white'
+                          ? 'sc-active-ring scale-105 bg-[#F59E0B] text-white'
                           : isDone
                           ? 'bg-[#FFF1D6] text-[#D97706] dark:bg-amber-900/40 dark:text-amber-300'
                           : 'bg-[#F3F2EE] text-[#6B7280] dark:bg-slate-700 dark:text-slate-400'
@@ -233,7 +308,7 @@ export default function Home() {
 
           <div className="mt-4 rounded-3xl border border-[#EBEAE6] bg-white p-5 shadow-[0_4px_24px_rgba(9,25,47,0.03)] sm:p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
             <div className="rounded-2xl border border-dashed border-[#F7CE8A] bg-[#FFF8EB] p-5 transition-all duration-300 dark:border-amber-700/60 dark:bg-amber-900/25">
-              <div className="flex items-center gap-3.5">
+              <div key={activeStep} className="sc-section-enter flex items-center gap-3.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F59E0B] text-white shadow-sm">
                   {(() => {
                     const ActiveIcon = STEPS[activeStep].icon;
@@ -263,8 +338,14 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Features — balanced spacious multi-column grid inside clean white sheet */}
-        <section id="features" className="sc-animate-rise sc-delay-3 mt-12">
+        {/* Features — scroll reveal + existing hover/touch animated pop-up */}
+        <section
+          ref={featuresReveal.ref}
+          id="features"
+          className={`mt-12 transition-all duration-700 ease-out ${
+            featuresReveal.visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+          }`}
+        >
           <div className="rounded-[28px] border border-[#EBEAE6] bg-white p-7 shadow-[0_6px_30px_rgba(9,25,47,0.035)] sm:p-10 dark:border-slate-600/80 dark:bg-[#2A374C]">
             <h2 className="text-2xl font-bold tracking-tight text-[#09192F] sm:text-3xl dark:text-white">
               Features
@@ -301,12 +382,16 @@ export default function Home() {
                     onFocus={() => setHoveredFeature(idx)}
                     onBlur={() => setHoveredFeature(null)}
                     onClick={() => setActiveFeature((prev) => (prev === idx ? null : idx))}
-                    className={`sc-animate-rise w-full cursor-pointer rounded-2xl border p-5 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09192F] dark:bg-[#324259] ${
+                    className={`w-full cursor-pointer rounded-2xl border p-5 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09192F] dark:bg-[#324259] ${
+                      featuresReveal.visible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+                    } ${
                       isOpen
                         ? '-translate-y-1.5 scale-[1.02] border-[#D9D7CF] bg-white shadow-[0_14px_30px_rgba(9,25,47,0.09)] dark:border-slate-500 dark:shadow-[0_14px_30px_rgba(0,0,0,0.35)]'
                         : 'border-[#ECEBE6] bg-white hover:border-[#D9D7CF] dark:border-slate-600/80'
                     }`}
-                    style={{ animationDelay: `${100 + idx * 50}ms` }}
+                    style={{
+                      transitionDelay: featuresReveal.visible && !isOpen ? `${idx * 40}ms` : '0ms',
+                    }}
                   >
                     <div className="flex items-center gap-3.5">
                       <div
@@ -345,8 +430,14 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FAQ — asymmetric 2-column split matching Hero editorial balance */}
-        <section id="about" className="sc-animate-rise sc-delay-4 mt-12">
+        {/* FAQ — scroll reveal + smooth height accordion */}
+        <section
+          ref={faqReveal.ref}
+          id="about"
+          className={`mt-12 transition-all duration-700 ease-out ${
+            faqReveal.visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+          }`}
+        >
           <div className="rounded-[28px] border border-[#EBEAE6] bg-white p-7 shadow-[0_6px_30px_rgba(9,25,47,0.035)] sm:p-10 dark:border-slate-600/80 dark:bg-[#2A374C]">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
@@ -361,7 +452,12 @@ export default function Home() {
                   return (
                     <div
                       key={item.q}
-                      className={`rounded-2xl border transition-colors duration-200 ${
+                      style={{
+                        transitionDelay: faqReveal.visible ? `${idx * 55}ms` : '0ms',
+                      }}
+                      className={`rounded-2xl border transition-all duration-300 ${
+                        faqReveal.visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+                      } ${
                         isOpen
                           ? 'border-[#F7DCAA] bg-[#FFFDF8] dark:border-amber-700/60 dark:bg-amber-900/25'
                           : 'border-[#ECEBE6] bg-white hover:border-[#D9D7CF] dark:border-slate-600/80 dark:bg-[#324259]'
@@ -388,11 +484,17 @@ export default function Home() {
                           />
                         </span>
                       </button>
-                      {isOpen && (
-                        <div className="sc-animate-rise px-5 pb-4 text-sm leading-relaxed text-[#5A6270] dark:text-slate-300">
-                          {item.a}
+                      <div
+                        className={`grid transition-all duration-300 ease-out ${
+                          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="px-5 pb-4 text-sm leading-relaxed text-[#5A6270] dark:text-slate-300">
+                            {item.a}
+                          </div>
                         </div>
-                      )}
+                      </div>
                     </div>
                   );
                 })}

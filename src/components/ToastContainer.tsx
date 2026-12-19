@@ -25,7 +25,7 @@ export function ToastContainer() {
         return (
           <div
             key={toast.id}
-            className="flex items-start gap-3 rounded-2xl border border-[#EBEAE6] bg-white px-4 py-3 shadow-[0_10px_28px_rgba(9,25,47,0.08)] dark:border-slate-700 dark:bg-[#111827]"
+            className="flex items-start gap-3 rounded-2xl border border-[#EBEAE6] bg-white px-4 py-3 shadow-[0_10px_28px_rgba(9,25,47,0.08)] dark:border-slate-500/75 dark:bg-[#2A374C]"
           >
             <div className="mt-0.5">{icon}</div>
             <div className="min-w-0 flex-1">
@@ -38,7 +38,7 @@ export function ToastContainer() {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded-full p-0.5 text-[#8C93A0] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="rounded-full p-0.5 text-[#8C93A0] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:hover:bg-slate-700 dark:hover:text-slate-200"
             >
               <X className="h-3.5 w-3.5" />
             </button>

@@ -56,8 +56,8 @@ export function Sidebar({
         onClick={onClose}
         className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors whitespace-nowrap ${
           active
-            ? 'bg-[#F3F2EE] font-semibold text-[#09192F] dark:bg-slate-800 dark:text-white'
-            : 'font-medium text-[#5B6472] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
+            ? 'bg-[#F3F2EE] font-semibold text-[#09192F] dark:bg-slate-700 dark:text-white'
+            : 'font-medium text-[#5B6472] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-700/60 dark:hover:text-slate-100'
         }`}
       >
         <Icon
@@ -66,7 +66,7 @@ export function Sidebar({
               ? item.to === '/ai-assistant'
                 ? 'text-[#F59E0B]'
                 : 'text-[#09192F] dark:text-amber-400'
-              : 'text-[#8C93A0] dark:text-slate-500'
+              : 'text-[#8C93A0] dark:text-slate-400'
           }`}
         />
         <span>{item.label}</span>
@@ -75,7 +75,7 @@ export function Sidebar({
   };
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-white px-3.5 py-4 dark:bg-[#111827]">
+    <div className="flex h-full flex-col justify-between bg-white px-3.5 py-4 dark:bg-[#2A374C]">
       <div>
         <div className="flex items-center justify-between px-2 pb-5">
           <Link
@@ -90,7 +90,7 @@ export function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-lg p-1.5 text-[#5B6472] hover:bg-[#F3F2EE] lg:hidden dark:text-slate-400 dark:hover:bg-slate-800"
+            className="rounded-lg p-1.5 text-[#5B6472] hover:bg-[#F3F2EE] lg:hidden dark:text-slate-400 dark:hover:bg-slate-700"
           >
             <X className="h-4 w-4" />
           </button>
@@ -115,14 +115,14 @@ export function Sidebar({
           {SECONDARY_NAV.map(renderItem)}
         </nav>
 
-        <div className="flex items-center justify-between gap-2 border-t border-[#EBEAE6] pt-3 dark:border-slate-800">
+        <div className="flex items-center justify-between gap-2 border-t border-[#EBEAE6] pt-3 dark:border-slate-600/80">
           {user ? (
             <Link
               to="/settings"
               onClick={onClose}
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F7F7F5] dark:hover:bg-slate-800/70"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F7F7F5] dark:hover:bg-slate-700/70"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8EB] text-xs font-bold text-[#B45309] ring-1 ring-[#F7CE8A] dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8EB] text-xs font-bold text-[#B45309] ring-1 ring-[#F7CE8A] dark:bg-amber-900/40 dark:text-amber-300 dark:ring-amber-800/60">
                 {user.name.slice(0, 1).toUpperCase()}
               </span>
               <span className="truncate text-sm font-medium text-[#09192F] dark:text-slate-100">
@@ -137,7 +137,7 @@ export function Sidebar({
             onClick={handleLogout}
             title={user ? 'Logout' : 'Home'}
             aria-label={user ? 'Logout' : 'Home'}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#8C93A0] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#8C93A0] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -148,7 +148,7 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="no-print hidden w-60 shrink-0 border-r border-[#EBEAE6] lg:fixed lg:inset-y-0 lg:left-0 lg:block dark:border-slate-800">
+      <aside className="no-print hidden w-60 shrink-0 border-r border-[#EBEAE6] lg:fixed lg:inset-y-0 lg:left-0 lg:block dark:border-slate-600/80">
         {navContent}
       </aside>
 
@@ -159,7 +159,7 @@ export function Sidebar({
             onClick={onClose}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 max-w-[82vw] border-r border-[#EBEAE6] shadow-xl dark:border-slate-800">
+          <aside className="relative z-10 w-64 max-w-[82vw] border-r border-[#EBEAE6] shadow-xl dark:border-slate-600/80">
             {navContent}
           </aside>
         </div>

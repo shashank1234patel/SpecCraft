@@ -12,7 +12,7 @@ export function Navbar() {
   const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#EBEAE6] bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-[#111827]/95">
+    <header className="sticky top-0 z-40 border-b border-[#EBEAE6] bg-white/95 backdrop-blur-sm dark:border-slate-600/80 dark:bg-[#2A374C]/95">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-6">
         {/* Left: Logo mark + wordmark matching reference placement */}
         <Link
@@ -51,7 +51,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#EBEAE6] bg-[#F7F7F5] text-[#09192F] hover:bg-[#ECEBE6] md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#EBEAE6] bg-[#F7F7F5] text-[#09192F] hover:bg-[#ECEBE6] md:hidden dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -59,18 +59,18 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#EBEAE6] bg-white px-6 py-4 md:hidden dark:border-slate-800 dark:bg-[#111827]">
+        <div className="border-t border-[#EBEAE6] bg-white px-6 py-4 md:hidden dark:border-slate-600/80 dark:bg-[#2A374C]">
           <nav className="flex flex-col gap-1 text-sm font-medium text-[#374151] dark:text-slate-200">
-            <Link to="/" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-[#F7F7F5] dark:hover:bg-slate-800">
+            <Link to="/" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-[#F7F7F5] dark:hover:bg-slate-700">
               Home
             </Link>
-            <a href={sectionHref('#features')} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-[#F7F7F5] dark:hover:bg-slate-800">
+            <a href={sectionHref('#features')} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-[#F7F7F5] dark:hover:bg-slate-700">
               Features
             </a>
-            <a href={sectionHref('#how-it-works')} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-[#F7F7F5] dark:hover:bg-slate-800">
+            <a href={sectionHref('#how-it-works')} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-[#F7F7F5] dark:hover:bg-slate-700">
               How It Works
             </a>
-            <a href={sectionHref('#about')} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-[#F7F7F5] dark:hover:bg-slate-800">
+            <a href={sectionHref('#about')} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-[#F7F7F5] dark:hover:bg-slate-700">
               About
             </a>
             <Link

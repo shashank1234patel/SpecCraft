@@ -37,17 +37,17 @@ export function DashboardShell({
   const recentAlerts = activities.slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#09192F] dark:bg-[#0B1120] dark:text-slate-100">
+    <div className="min-h-screen bg-[#F7F7F5] text-[#09192F] dark:bg-[#1E293B] dark:text-slate-100">
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
       <div className="flex min-h-screen flex-col lg:pl-60">
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[#EBEAE6] bg-white/95 px-4 backdrop-blur-sm sm:px-6 dark:border-slate-800 dark:bg-[#111827]/95">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[#EBEAE6] bg-white/95 px-4 backdrop-blur-sm sm:px-6 dark:border-slate-600/80 dark:bg-[#2A374C]/95">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#EBEAE6] bg-white text-[#09192F] hover:bg-[#F3F2EE] lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#EBEAE6] bg-white text-[#09192F] hover:bg-[#F3F2EE] lg:hidden dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -60,7 +60,7 @@ export function DashboardShell({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search documents..."
                 aria-label="Search documents"
-                className="h-8.5 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] pr-3.5 pl-9 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:border-[#09192F]/35 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
+                className="h-8.5 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] pr-3.5 pl-9 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:border-[#09192F]/35 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700/80 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:bg-slate-700"
               />
             </form>
           </div>
@@ -82,14 +82,14 @@ export function DashboardShell({
                   setProfileOpen(false);
                 }}
                 aria-label="Recent activity"
-                className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-xl text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-300 dark:hover:bg-slate-800"
+                className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-xl text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 <Bell className="h-4 w-4" />
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#EBEAE6] bg-white p-3 shadow-[0_12px_32px_rgba(9,25,47,0.08)] dark:border-slate-700 dark:bg-[#111827]">
-                  <div className="flex items-center justify-between border-b border-[#EBEAE6] pb-2 dark:border-slate-800">
+                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#EBEAE6] bg-white p-3 shadow-[0_12px_32px_rgba(9,25,47,0.08)] dark:border-slate-500/75 dark:bg-[#2A374C]">
+                  <div className="flex items-center justify-between border-b border-[#EBEAE6] pb-2 dark:border-slate-600/80">
                     <span className="text-xs font-semibold text-[#09192F] dark:text-slate-100">Updates</span>
                     <span className="font-mono text-[11px] text-[#5B6472] tabular-nums dark:text-slate-400">
                       {documents.length} docs
@@ -100,7 +100,7 @@ export function DashboardShell({
                       <p className="py-3 text-center text-xs text-[#5B6472] dark:text-slate-400">No updates yet.</p>
                     ) : (
                       recentAlerts.map((act) => (
-                        <div key={act.id} className="rounded-xl px-2.5 py-2 hover:bg-[#F7F7F5] dark:hover:bg-slate-800">
+                        <div key={act.id} className="rounded-xl px-2.5 py-2 hover:bg-[#F7F7F5] dark:hover:bg-slate-700">
                           <p className="text-xs font-medium text-[#09192F] dark:text-slate-200">{act.title}</p>
                           <p className="mt-0.5 text-[11px] text-[#5B6472] dark:text-slate-400">
                             {formatRelativeTime(act.timestamp)}
@@ -129,25 +129,25 @@ export function DashboardShell({
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-44 rounded-2xl border border-[#EBEAE6] bg-white p-1.5 shadow-[0_12px_32px_rgba(9,25,47,0.08)] dark:border-slate-700 dark:bg-[#111827]">
+                <div className="absolute right-0 mt-2 w-44 rounded-2xl border border-[#EBEAE6] bg-white p-1.5 shadow-[0_12px_32px_rgba(9,25,47,0.08)] dark:border-slate-500/75 dark:bg-[#2A374C]">
                   <Link
                     to="/settings"
                     onClick={() => setProfileOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     Settings
                   </Link>
                   <Link
                     to="/help"
                     onClick={() => setProfileOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     Help Center
                   </Link>
                   <Link
                     to="/"
                     onClick={() => setProfileOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     Home
                   </Link>

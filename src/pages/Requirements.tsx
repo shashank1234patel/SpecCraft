@@ -23,7 +23,7 @@ const NFR_CATEGORIES = [
 ];
 
 const FIELD_CLS =
-  'h-10 rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white';
+  'h-10 rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white';
 
 type TabKey = 'functional' | 'nonfunctional' | 'technical' | 'system' | 'interfaces';
 
@@ -70,7 +70,7 @@ export default function Requirements() {
   if (!draft) {
     return (
       <DashboardShell title="Requirements">
-        <div className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-500/75 dark:bg-[#2A374C]">
           <p className="text-sm font-semibold text-[#09192F] dark:text-white">No project selected</p>
           <Link
             to="/projects/new"
@@ -200,7 +200,7 @@ export default function Requirements() {
               navigate(`/requirements?projectId=${encodeURIComponent(e.target.value)}`);
             }}
             aria-label="Active project"
-            className="h-9 max-w-[200px] rounded-xl border border-[#EBEAE6] bg-white px-3 text-xs font-semibold text-[#09192F] dark:border-slate-700 dark:bg-[#111827] dark:text-slate-100"
+            className="h-9 max-w-[200px] rounded-xl border border-[#EBEAE6] bg-white px-3 text-xs font-semibold text-[#09192F] dark:border-slate-500/75 dark:bg-[#2A374C] dark:text-slate-100"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -220,7 +220,7 @@ export default function Requirements() {
       }
     >
       {/* Readiness bar */}
-      <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#EBEAE6] bg-white px-5 py-3.5 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-[#111827]">
+      <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#EBEAE6] bg-white px-5 py-3.5 sm:flex-row sm:items-center dark:border-slate-600/80 dark:bg-[#2A374C]">
         <div className="flex items-center gap-3">
           <span className="font-mono text-sm font-bold text-[#09192F] tabular-nums dark:text-white">
             {report.score}%
@@ -233,7 +233,7 @@ export default function Requirements() {
         </div>
         <Link
           to={`/ai-assistant?projectId=${encodeURIComponent(draft.id)}`}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#FFF8EB] px-3.5 py-1.5 text-xs font-semibold text-[#B45309] ring-1 ring-[#F7CE8A] hover:bg-[#FEF0D1] whitespace-nowrap dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-700/60"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#FFF8EB] px-3.5 py-1.5 text-xs font-semibold text-[#B45309] ring-1 ring-[#F7CE8A] hover:bg-[#FEF0D1] whitespace-nowrap dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-700/60"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>AI Review</span>
@@ -241,7 +241,7 @@ export default function Requirements() {
       </div>
 
       {/* Category tabs */}
-      <div className="mb-5 flex flex-wrap gap-1 rounded-xl border border-[#EBEAE6] bg-white p-1 dark:border-slate-800 dark:bg-[#111827]">
+      <div className="mb-5 flex flex-wrap gap-1 rounded-xl border border-[#EBEAE6] bg-white p-1 dark:border-slate-600/80 dark:bg-[#2A374C]">
         {(
           [
             ['functional', `Functional (${draft.functionalRequirements.length})`],
@@ -268,7 +268,7 @@ export default function Requirements() {
 
       {tab === 'functional' && (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-5 dark:border-slate-600/80 dark:bg-[#2A374C]">
             <h2 className="text-sm font-bold text-[#09192F] dark:text-white">
               {editingFrId ? `Edit ${editingFrId}` : 'Add Requirement'}
             </h2>
@@ -304,7 +304,7 @@ export default function Requirements() {
                 value={frDesc}
                 onChange={(e) => setFrDesc(e.target.value)}
                 placeholder="What should the system do?"
-                className="rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none sm:col-span-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none sm:col-span-2 dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
               />
               <input
                 type="text"
@@ -333,7 +333,7 @@ export default function Requirements() {
                     setFrExpected('');
                     setFrRole('');
                   }}
-                  className="rounded-xl border border-[#EBEAE6] px-4 py-2 text-xs font-medium text-[#5B6472] hover:bg-[#F3F2EE] dark:border-slate-700 dark:text-slate-300"
+                  className="rounded-xl border border-[#EBEAE6] px-4 py-2 text-xs font-medium text-[#5B6472] hover:bg-[#F3F2EE] dark:border-slate-500/75 dark:text-slate-300"
                 >
                   Cancel
                 </button>
@@ -341,10 +341,10 @@ export default function Requirements() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#EBEAE6] bg-white dark:border-slate-800 dark:bg-[#111827]">
+          <div className="overflow-x-auto rounded-2xl border border-[#EBEAE6] bg-white dark:border-slate-600/80 dark:bg-[#2A374C]">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#EBEAE6] text-xs font-medium text-[#5B6472] dark:border-slate-800 dark:text-slate-400">
+                <tr className="border-b border-[#EBEAE6] text-xs font-medium text-[#5B6472] dark:border-slate-600/80 dark:text-slate-400">
                   <th className="px-4 py-3 font-medium">ID</th>
                   <th className="px-4 py-3 font-medium">Requirement</th>
                   <th className="px-4 py-3 font-medium">Role</th>
@@ -352,7 +352,7 @@ export default function Requirements() {
                   <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EBEAE6] dark:divide-slate-800">
+              <tbody className="divide-y divide-[#EBEAE6] dark:divide-slate-600/70">
                 {draft.functionalRequirements.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-10 text-center text-xs text-[#5B6472]">
@@ -361,7 +361,7 @@ export default function Requirements() {
                   </tr>
                 ) : (
                   draft.functionalRequirements.map((fr) => (
-                    <tr key={fr.id} className="align-top hover:bg-[#F7F7F5]/70 dark:hover:bg-slate-800/40">
+                    <tr key={fr.id} className="align-top hover:bg-[#F7F7F5]/70 dark:hover:bg-slate-700/40">
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-[#09192F] tabular-nums whitespace-nowrap dark:text-amber-300">
                         {fr.id}
                       </td>
@@ -369,7 +369,7 @@ export default function Requirements() {
                         <p className="font-semibold text-[#09192F] dark:text-white">
                           {fr.title}
                           {fr.source === 'ai-suggested' && (
-                            <span className="ml-2 rounded-full bg-[#FFF8EB] px-2 py-0.5 text-[10px] font-semibold text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300">
+                            <span className="ml-2 rounded-full bg-[#FFF8EB] px-2 py-0.5 text-[10px] font-semibold text-[#B45309] dark:bg-amber-900/40 dark:text-amber-300">
                               AI
                             </span>
                           )}
@@ -399,7 +399,7 @@ export default function Requirements() {
                           type="button"
                           onClick={() => startEditFr(fr)}
                           aria-label={`Edit ${fr.id}`}
-                          className="rounded-full p-1.5 text-[#5B6472] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:hover:bg-slate-800 dark:hover:text-white"
+                          className="rounded-full p-1.5 text-[#5B6472] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:hover:bg-slate-700 dark:hover:text-white"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
@@ -415,7 +415,7 @@ export default function Requirements() {
                             )
                           }
                           aria-label={`Delete ${fr.id}`}
-                          className="rounded-full p-1.5 text-[#5B6472] hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                          className="rounded-full p-1.5 text-[#5B6472] hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/40"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -431,7 +431,7 @@ export default function Requirements() {
 
       {tab === 'nonfunctional' && (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-5 dark:border-slate-600/80 dark:bg-[#2A374C]">
             <h2 className="text-sm font-bold text-[#09192F] dark:text-white">Add Quality Requirement</h2>
             <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <select
@@ -478,7 +478,7 @@ export default function Requirements() {
                 value={nfrDesc}
                 onChange={(e) => setNfrDesc(e.target.value)}
                 placeholder="Describe the quality goal."
-                className="rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none sm:col-span-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none sm:col-span-2 dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
               />
             </div>
             <button
@@ -491,7 +491,7 @@ export default function Requirements() {
             </button>
           </div>
 
-          <div className="divide-y divide-[#EBEAE6] rounded-2xl border border-[#EBEAE6] bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#111827]">
+          <div className="divide-y divide-[#EBEAE6] rounded-2xl border border-[#EBEAE6] bg-white dark:divide-slate-600/70 dark:border-slate-600/80 dark:bg-[#2A374C]">
             {draft.nonFunctionalRequirements.length === 0 ? (
               <p className="px-5 py-10 text-center text-xs text-[#5B6472]">No quality requirements yet.</p>
             ) : (
@@ -522,7 +522,7 @@ export default function Requirements() {
                       )
                     }
                     aria-label={`Delete ${nfr.id}`}
-                    className="rounded-full p-1.5 text-[#8C93A0] hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                    className="rounded-full p-1.5 text-[#8C93A0] hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/40"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -534,7 +534,7 @@ export default function Requirements() {
       )}
 
       {tab === 'technical' && (
-        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {(
               [
@@ -566,7 +566,7 @@ export default function Requirements() {
                   setDraft({ ...draft, technical: { ...draft.technical, integrations: e.target.value } })
                 }
                 placeholder="SSO, webhooks, analytics..."
-                className="mt-1.5 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-3.5 text-sm focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="mt-1.5 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-3.5 text-sm focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
               />
             </div>
           </div>
@@ -581,7 +581,7 @@ export default function Requirements() {
       )}
 
       {tab === 'system' && (
-        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {(
               [
@@ -626,7 +626,7 @@ export default function Requirements() {
       )}
 
       {tab === 'interfaces' && (
-        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
           <div className="space-y-4">
             {(
               [
@@ -643,7 +643,7 @@ export default function Requirements() {
                   value={draft.interfaces[field]}
                   onChange={(e) => setDraft({ ...draft, interfaces: { ...draft.interfaces, [field]: e.target.value } })}
                   placeholder={placeholder}
-                  className="mt-1.5 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-3.5 text-sm focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="mt-1.5 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-3.5 text-sm focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
                 />
               </div>
             ))}
@@ -661,7 +661,7 @@ export default function Requirements() {
       <div className="mt-6 flex items-center justify-end gap-2.5">
         <Link
           to={`/ai-assistant?projectId=${encodeURIComponent(draft.id)}`}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-4 py-2.5 text-sm font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-4 py-2.5 text-sm font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200"
         >
           <Sparkles className="h-4 w-4 text-[#F59E0B]" />
           <span>AI Assistant</span>

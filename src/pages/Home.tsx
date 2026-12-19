@@ -124,12 +124,12 @@ export default function Home() {
   }, [paused]);
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#09192F] dark:bg-[#0B1120] dark:text-slate-100">
+    <div className="min-h-screen bg-[#F7F7F5] text-[#09192F] dark:bg-[#1E293B] dark:text-slate-100">
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
         {/* Hero — asymmetric 2-column split matching reference placement with SpecCraft colors & exact text */}
-        <section className="sc-animate-rise relative overflow-hidden rounded-[28px] border border-[#EBEAE6] bg-white px-7 py-14 shadow-[0_6px_30px_rgba(9,25,47,0.04)] sm:px-12 lg:px-16 lg:py-20 dark:border-slate-800 dark:bg-[#111827]">
+        <section className="sc-animate-rise relative overflow-hidden rounded-[28px] border border-[#EBEAE6] bg-white px-7 py-14 shadow-[0_6px_30px_rgba(9,25,47,0.04)] sm:px-12 lg:px-16 lg:py-20 dark:border-slate-600/80 dark:bg-[#2A374C]">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
             {/* Left column: left-aligned two-tone bold headline + pill CTAs */}
             <div className="relative z-10 text-left lg:col-span-7">
@@ -150,7 +150,7 @@ export default function Home() {
                 </Link>
                 <a
                   href="#features"
-                  className="inline-flex items-center rounded-full border border-[#E4E3DD] bg-white px-6 py-3 text-sm font-semibold text-[#09192F] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4D2C8] hover:bg-[#F7F7F5] whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                  className="inline-flex items-center rounded-full border border-[#E4E3DD] bg-white px-6 py-3 text-sm font-semibold text-[#09192F] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4D2C8] hover:bg-[#F7F7F5] whitespace-nowrap dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
                 >
                   Explore Features
                 </a>
@@ -183,14 +183,14 @@ export default function Home() {
             </h2>
             <Link
               to="/templates"
-              className="rounded-full border border-[#E4E3DD] bg-white px-4 py-2 text-xs font-semibold text-[#09192F] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F2F2EE] whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="rounded-full border border-[#E4E3DD] bg-white px-4 py-2 text-xs font-semibold text-[#09192F] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F2F2EE] whitespace-nowrap dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
             >
               Browse templates
             </Link>
           </div>
 
           <div className="overflow-x-auto pb-2">
-            <div className="flex min-w-[720px] items-stretch divide-x divide-[#EFEEE9] rounded-full border border-[#EBEAE6] bg-white p-2 shadow-[0_4px_20px_rgba(9,25,47,0.035)] dark:divide-slate-800 dark:border-slate-800 dark:bg-[#111827]">
+            <div className="flex min-w-[720px] items-stretch divide-x divide-[#EFEEE9] rounded-full border border-[#EBEAE6] bg-white p-2 shadow-[0_4px_20px_rgba(9,25,47,0.035)] dark:divide-slate-600/70 dark:border-slate-600/80 dark:bg-[#2A374C]">
               {STEPS.map((step, idx) => {
                 const Icon = step.icon;
                 const isDone = idx < activeStep;
@@ -202,8 +202,8 @@ export default function Home() {
                     onClick={() => setActiveStep(idx)}
                     className={`flex flex-1 items-center gap-3 rounded-full px-4 py-2.5 text-left transition-all duration-200 ${
                       isActive
-                        ? 'bg-[#FFF9EE] dark:bg-amber-950/30'
-                        : 'hover:bg-[#FAF9F6] dark:hover:bg-slate-800/50'
+                        ? 'bg-[#FFF9EE] dark:bg-amber-900/30'
+                        : 'hover:bg-[#FAF9F6] dark:hover:bg-slate-700/50'
                     }`}
                   >
                     <span
@@ -212,7 +212,7 @@ export default function Home() {
                           ? 'sc-active-ring bg-[#F59E0B] text-white'
                           : isDone
                           ? 'bg-[#FFF1D6] text-[#D97706] dark:bg-amber-900/40 dark:text-amber-300'
-                          : 'bg-[#F3F2EE] text-[#6B7280] dark:bg-slate-800 dark:text-slate-400'
+                          : 'bg-[#F3F2EE] text-[#6B7280] dark:bg-slate-700 dark:text-slate-400'
                       }`}
                     >
                       {isDone ? <Check className="h-4 w-4 stroke-[2.5]" /> : <Icon className="h-4 w-4" />}
@@ -231,8 +231,8 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-4 rounded-3xl border border-[#EBEAE6] bg-white p-5 shadow-[0_4px_24px_rgba(9,25,47,0.03)] sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
-            <div className="rounded-2xl border border-dashed border-[#F7CE8A] bg-[#FFF8EB] p-5 transition-all duration-300 dark:border-amber-700/60 dark:bg-amber-950/20">
+          <div className="mt-4 rounded-3xl border border-[#EBEAE6] bg-white p-5 shadow-[0_4px_24px_rgba(9,25,47,0.03)] sm:p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
+            <div className="rounded-2xl border border-dashed border-[#F7CE8A] bg-[#FFF8EB] p-5 transition-all duration-300 dark:border-amber-700/60 dark:bg-amber-900/25">
               <div className="flex items-center gap-3.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F59E0B] text-white shadow-sm">
                   {(() => {
@@ -253,7 +253,7 @@ export default function Home() {
                 </span>
               </div>
 
-              <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#F3E5C8] dark:bg-slate-800">
+              <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#F3E5C8] dark:bg-slate-700">
                 <div
                   className="sc-shimmer-track h-full rounded-full bg-[#09192F] transition-all duration-500 ease-out dark:bg-blue-400"
                   style={{ width: `${((activeStep + 1) / STEPS.length) * 100}%` }}
@@ -265,7 +265,7 @@ export default function Home() {
 
         {/* Features — balanced spacious multi-column grid inside clean white sheet */}
         <section id="features" className="sc-animate-rise sc-delay-3 mt-12">
-          <div className="rounded-[28px] border border-[#EBEAE6] bg-white p-7 shadow-[0_6px_30px_rgba(9,25,47,0.035)] sm:p-10 dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-[28px] border border-[#EBEAE6] bg-white p-7 shadow-[0_6px_30px_rgba(9,25,47,0.035)] sm:p-10 dark:border-slate-600/80 dark:bg-[#2A374C]">
             <h2 className="text-2xl font-bold tracking-tight text-[#09192F] sm:text-3xl dark:text-white">
               Features
             </h2>
@@ -276,16 +276,16 @@ export default function Home() {
                 const isOpen = activeFeature === idx || hoveredFeature === idx;
                 const innerStyles =
                   feat.tone === 'mint'
-                    ? 'border-[#D4ECD9] bg-[#F2FBF4] dark:border-emerald-900/50 dark:bg-emerald-950/20'
+                    ? 'border-[#D4ECD9] bg-[#F2FBF4] dark:border-emerald-700/60 dark:bg-emerald-900/25'
                     : feat.tone === 'amber'
-                    ? 'border-[#F7DCAA] bg-[#FFF8EB] dark:border-amber-900/50 dark:bg-amber-950/20'
-                    : 'border-[#EAE9E4] bg-[#F8F8F6] dark:border-slate-700/80 dark:bg-slate-800/40';
+                    ? 'border-[#F7DCAA] bg-[#FFF8EB] dark:border-amber-700/60 dark:bg-amber-900/25'
+                    : 'border-[#EAE9E4] bg-[#F8F8F6] dark:border-slate-500/70 dark:bg-slate-700/40';
                 const iconWellStyles =
                   feat.tone === 'mint'
                     ? 'bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-900/40 dark:text-emerald-300'
                     : feat.tone === 'amber'
                     ? 'bg-[#FCECCE] text-[#C26A08] dark:bg-amber-900/40 dark:text-amber-300'
-                    : 'bg-[#F0EFEA] text-[#09192F] dark:bg-slate-800 dark:text-slate-200';
+                    : 'bg-[#F0EFEA] text-[#09192F] dark:bg-slate-700 dark:text-slate-200';
 
                 return (
                   <button
@@ -301,10 +301,10 @@ export default function Home() {
                     onFocus={() => setHoveredFeature(idx)}
                     onBlur={() => setHoveredFeature(null)}
                     onClick={() => setActiveFeature((prev) => (prev === idx ? null : idx))}
-                    className={`sc-animate-rise w-full cursor-pointer rounded-2xl border p-5 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09192F] dark:bg-[#161E2E] ${
+                    className={`sc-animate-rise w-full cursor-pointer rounded-2xl border p-5 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09192F] dark:bg-[#324259] ${
                       isOpen
-                        ? '-translate-y-1.5 scale-[1.02] border-[#D9D7CF] bg-white shadow-[0_14px_30px_rgba(9,25,47,0.09)] dark:border-slate-600 dark:shadow-[0_14px_30px_rgba(0,0,0,0.35)]'
-                        : 'border-[#ECEBE6] bg-white hover:border-[#D9D7CF] dark:border-slate-800'
+                        ? '-translate-y-1.5 scale-[1.02] border-[#D9D7CF] bg-white shadow-[0_14px_30px_rgba(9,25,47,0.09)] dark:border-slate-500 dark:shadow-[0_14px_30px_rgba(0,0,0,0.35)]'
+                        : 'border-[#ECEBE6] bg-white hover:border-[#D9D7CF] dark:border-slate-600/80'
                     }`}
                     style={{ animationDelay: `${100 + idx * 50}ms` }}
                   >
@@ -347,7 +347,7 @@ export default function Home() {
 
         {/* FAQ — asymmetric 2-column split matching Hero editorial balance */}
         <section id="about" className="sc-animate-rise sc-delay-4 mt-12">
-          <div className="rounded-[28px] border border-[#EBEAE6] bg-white p-7 shadow-[0_6px_30px_rgba(9,25,47,0.035)] sm:p-10 dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-[28px] border border-[#EBEAE6] bg-white p-7 shadow-[0_6px_30px_rgba(9,25,47,0.035)] sm:p-10 dark:border-slate-600/80 dark:bg-[#2A374C]">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
                 <h2 className="text-2xl font-bold tracking-tight text-[#09192F] sm:text-3xl dark:text-white">
@@ -363,8 +363,8 @@ export default function Home() {
                       key={item.q}
                       className={`rounded-2xl border transition-colors duration-200 ${
                         isOpen
-                          ? 'border-[#F7DCAA] bg-[#FFFDF8] dark:border-amber-900/50 dark:bg-amber-950/15'
-                          : 'border-[#ECEBE6] bg-white hover:border-[#D9D7CF] dark:border-slate-800 dark:bg-[#161E2E]'
+                          ? 'border-[#F7DCAA] bg-[#FFFDF8] dark:border-amber-700/60 dark:bg-amber-900/25'
+                          : 'border-[#ECEBE6] bg-white hover:border-[#D9D7CF] dark:border-slate-600/80 dark:bg-[#324259]'
                       }`}
                     >
                       <button
@@ -378,7 +378,7 @@ export default function Home() {
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
                             isOpen
                               ? 'bg-[#F59E0B] text-white'
-                              : 'bg-[#F3F2EE] text-[#5A6270] dark:bg-slate-800 dark:text-slate-300'
+                              : 'bg-[#F3F2EE] text-[#5A6270] dark:bg-slate-700 dark:text-slate-300'
                           }`}
                         >
                           <ChevronDown

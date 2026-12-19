@@ -46,7 +46,7 @@ export default function Templates() {
   return (
     <DashboardShell title="Templates">
       <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#EBEAE6] bg-white p-1 dark:border-slate-800 dark:bg-[#111827]">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#EBEAE6] bg-white p-1 dark:border-slate-600/80 dark:bg-[#2A374C]">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -71,13 +71,13 @@ export default function Templates() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search templates..."
             aria-label="Filter templates"
-            className="h-9 w-full rounded-xl border border-[#EBEAE6] bg-white pr-3 pl-9 text-xs text-[#09192F] focus:border-[#09192F]/35 focus:outline-none dark:border-slate-700 dark:bg-[#111827] dark:text-white"
+            className="h-9 w-full rounded-xl border border-[#EBEAE6] bg-white pr-3 pl-9 text-xs text-[#09192F] focus:border-[#09192F]/35 focus:outline-none dark:border-slate-500/75 dark:bg-[#2A374C] dark:text-white"
           />
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-12 text-center dark:border-slate-500/75 dark:bg-[#2A374C]">
           <p className="text-sm font-semibold text-[#09192F] dark:text-white">No templates found</p>
           <button
             type="button"
@@ -95,10 +95,10 @@ export default function Templates() {
           {filtered.map((tpl) => (
             <article
               key={tpl.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#EBEAE6] bg-white p-5 transition-colors hover:border-[#D7D5CE] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
+              className="flex flex-col justify-between rounded-2xl border border-[#EBEAE6] bg-white p-5 transition-colors hover:border-[#D7D5CE] dark:border-slate-600/80 dark:bg-[#2A374C] dark:hover:border-slate-700"
             >
               <div>
-                <span className="inline-block rounded-lg bg-[#FFF8EB] px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309] dark:bg-amber-950/50 dark:text-amber-300">
+                <span className="inline-block rounded-lg bg-[#FFF8EB] px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309] dark:bg-amber-900/40 dark:text-amber-300">
                   {tpl.category}
                 </span>
                 <h2 className="mt-3 text-base font-semibold text-[#09192F] dark:text-white">{tpl.name}</h2>
@@ -107,7 +107,7 @@ export default function Templates() {
                 </p>
               </div>
 
-              <div className="mt-5 flex items-center gap-2 border-t border-[#EBEAE6] pt-4 dark:border-slate-800">
+              <div className="mt-5 flex items-center gap-2 border-t border-[#EBEAE6] pt-4 dark:border-slate-600/80">
                 <button
                   type="button"
                   onClick={() => useTemplateInWizard(tpl)}
@@ -119,7 +119,7 @@ export default function Templates() {
                 <button
                   type="button"
                   onClick={() => generateDirectly(tpl)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#EBEAE6] bg-white px-3.5 py-2 text-xs font-medium text-[#09192F] transition-colors hover:bg-[#F3F2EE] whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#EBEAE6] bg-white px-3.5 py-2 text-xs font-medium text-[#09192F] transition-colors hover:bg-[#F3F2EE] whitespace-nowrap dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
                 >
                   <span>Use</span>
                   <ArrowRight className="h-3.5 w-3.5" />

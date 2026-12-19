@@ -9,7 +9,7 @@ interface ProgressBarProps {
 export function ProgressBar({ steps, currentStep, onStepClick }: ProgressBarProps) {
   return (
     <div className="w-full overflow-x-auto pb-1">
-      <div className="inline-flex min-w-full items-center justify-between gap-1.5 rounded-2xl border border-[#EBEAE6] bg-white p-1.5 dark:border-slate-800 dark:bg-[#111827]">
+      <div className="inline-flex min-w-full items-center justify-between gap-1.5 rounded-2xl border border-[#EBEAE6] bg-white p-1.5 dark:border-slate-600/80 dark:bg-[#2A374C]">
         {steps.map((label, idx) => {
           const isComplete = idx < currentStep;
           const isActive = idx === currentStep;
@@ -20,8 +20,8 @@ export function ProgressBar({ steps, currentStep, onStepClick }: ProgressBarProp
               onClick={() => onStepClick?.(idx)}
               className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-left transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#FFF8EB] ring-1 ring-[#F7CE8A] dark:bg-amber-950/40 dark:ring-amber-700/60'
-                  : 'hover:bg-[#F7F7F5] dark:hover:bg-slate-800/70'
+                  ? 'bg-[#FFF8EB] ring-1 ring-[#F7CE8A] dark:bg-amber-900/30 dark:ring-amber-700/60'
+                  : 'hover:bg-[#F7F7F5] dark:hover:bg-slate-700/70'
               }`}
             >
               <span
@@ -30,7 +30,7 @@ export function ProgressBar({ steps, currentStep, onStepClick }: ProgressBarProp
                     ? 'bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-900/50 dark:text-emerald-300'
                     : isActive
                     ? 'bg-[#F59E0B] text-white'
-                    : 'bg-[#F3F2EE] text-[#5B6472] dark:bg-slate-800 dark:text-slate-400'
+                    : 'bg-[#F3F2EE] text-[#5B6472] dark:bg-slate-700 dark:text-slate-400'
                 }`}
               >
                 {isComplete ? <Check className="h-3.5 w-3.5" /> : idx + 1}

@@ -22,11 +22,11 @@ export function DocumentCard({
     document.status === 'Completed'
       ? 'bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-900/50 dark:text-emerald-300'
       : document.status === 'In Progress'
-      ? 'bg-[#FFF8EB] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300'
-      : 'bg-[#F3F2EE] text-[#5B6472] dark:bg-slate-800 dark:text-slate-300';
+      ? 'bg-[#FFF8EB] text-[#B45309] dark:bg-amber-900/40 dark:text-amber-300'
+      : 'bg-[#F3F2EE] text-[#5B6472] dark:bg-slate-700 dark:text-slate-300';
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-[#EBEAE6] bg-white p-5 transition-colors hover:border-[#D7D5CE] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700">
+    <article className="flex flex-col justify-between rounded-2xl border border-[#EBEAE6] bg-white p-5 transition-colors hover:border-[#D7D5CE] dark:border-slate-600/80 dark:bg-[#2A374C] dark:hover:border-slate-700">
       <div>
         <div className="flex items-start justify-between gap-2">
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${iconTone}`}>
@@ -49,7 +49,7 @@ export function DocumentCard({
         </button>
 
         <div className="mt-4 flex items-center gap-2.5">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F3F2EE] dark:bg-slate-800">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F3F2EE] dark:bg-slate-700">
             <div
               className="h-full rounded-full bg-[#09192F] dark:bg-amber-400"
               style={{ width: `${Math.min(100, Math.max(4, document.completenessScore))}%` }}
@@ -61,7 +61,7 @@ export function DocumentCard({
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EBEAE6] pt-3.5 dark:border-slate-800">
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EBEAE6] pt-3.5 dark:border-slate-600/80">
         <button
           type="button"
           onClick={() => onEdit(document)}
@@ -76,7 +76,7 @@ export function DocumentCard({
             onClick={() => onDownload(document)}
             aria-label={`Download ${document.projectName}`}
             title="Download"
-            className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
           >
             <Download className="h-4 w-4" />
           </button>
@@ -86,7 +86,7 @@ export function DocumentCard({
               onClick={() => onDuplicate(document)}
               aria-label={`Duplicate ${document.projectName}`}
               title="Duplicate"
-              className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+              className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
             >
               <Copy className="h-4 w-4" />
             </button>
@@ -96,7 +96,7 @@ export function DocumentCard({
             onClick={() => onDelete(document)}
             aria-label={`Delete ${document.projectName}`}
             title="Delete"
-            className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+            className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-900/40 dark:hover:text-red-400"
           >
             <Trash2 className="h-4 w-4" />
           </button>

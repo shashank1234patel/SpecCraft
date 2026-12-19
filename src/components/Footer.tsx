@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#EBEAE6] bg-white dark:border-slate-800 dark:bg-[#111827]">
+    <footer className="border-t border-[#EBEAE6] bg-white dark:border-slate-600/80 dark:bg-[#2A374C]">
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-1">
@@ -44,7 +44,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#F0EFEA] pt-6 text-xs text-[#6B7280] sm:flex-row sm:items-center dark:border-slate-800 dark:text-slate-400">
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#F0EFEA] pt-6 text-xs text-[#6B7280] sm:flex-row sm:items-center dark:border-slate-600/80 dark:text-slate-400">
           <p>© {new Date().getFullYear()} SpecCraft. Built for clear software specification.</p>
           <p>Demo mode stores projects locally in your browser.</p>
         </div>

@@ -25,12 +25,12 @@
 }
 
 .dark {
-  --sc-bg: #0B1120;
-  --sc-card: #111827;
-  --sc-surface: #1E293B;
+  --sc-bg: #1E293B;
+  --sc-card: #2A374C;
+  --sc-surface: #334155;
   --sc-text: #F8FAFC;
-  --sc-muted: #94A3B8;
-  --sc-border: #334155;
+  --sc-muted: #CBD5E1;
+  --sc-border: #475569;
   --sc-primary: #3B82F6;
   --sc-primary-hover: #2563EB;
   --sc-ai: #8B5CF6;

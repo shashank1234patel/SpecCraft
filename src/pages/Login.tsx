@@ -32,10 +32,10 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0B1120]">
+    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#1E293B]">
       <Navbar />
       <main className="mx-auto flex max-w-md flex-col justify-center px-6 py-14">
-        <div className="sc-animate-rise rounded-3xl border border-[#EBEAE6] bg-white p-8 shadow-[0_8px_30px_rgba(9,25,47,0.04)] dark:border-slate-800 dark:bg-[#111827]">
+        <div className="sc-animate-rise rounded-3xl border border-[#EBEAE6] bg-white p-8 shadow-[0_8px_30px_rgba(9,25,47,0.04)] dark:border-slate-600/80 dark:bg-[#2A374C]">
           <h1 className="text-2xl font-bold tracking-tight text-[#09192F] dark:text-white">
             Log in
           </h1>
@@ -54,7 +54,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
               />
             </div>
 
@@ -74,7 +74,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="6+ characters"
-                  className="h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] pr-10 pl-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] pr-10 pl-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
                 />
                 <button
                   type="button"
@@ -107,14 +107,14 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-6 border-t border-[#EBEAE6] pt-5 dark:border-slate-800">
+          <div className="mt-6 border-t border-[#EBEAE6] pt-5 dark:border-slate-600/80">
             <p className="mb-3 text-center text-xs text-[#5B6472] dark:text-slate-400">
               New to SpecCraft?
             </p>
             <Link
               to="/signup"
               state={{ from }}
-              className="inline-flex w-full items-center justify-center rounded-full bg-[#FFF8EB] px-4 py-2.5 text-sm font-semibold text-[#B45309] ring-1 ring-[#F7CE8A] transition-colors hover:bg-[#FEF0D1] dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-700/60"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#FFF8EB] px-4 py-2.5 text-sm font-semibold text-[#B45309] ring-1 ring-[#F7CE8A] transition-colors hover:bg-[#FEF0D1] dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-700/60"
             >
               Get Started
             </Link>

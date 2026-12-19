@@ -30,11 +30,11 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="w-full max-w-md rounded-3xl border border-[#EBEAE6] bg-white p-6 shadow-[0_20px_50px_rgba(9,25,47,0.12)] dark:border-slate-700 dark:bg-[#111827]">
+      <div className="w-full max-w-md rounded-3xl border border-[#EBEAE6] bg-white p-6 shadow-[0_20px_50px_rgba(9,25,47,0.12)] dark:border-slate-500/75 dark:bg-[#2A374C]">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             {danger && (
-              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400">
+              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-900/40 dark:text-red-400">
                 <AlertTriangle className="h-4 w-4" />
               </div>
             )}
@@ -49,7 +49,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             aria-label="Close dialog"
-            className="rounded-full p-1 text-[#8C93A0] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-full p-1 text-[#8C93A0] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:hover:bg-slate-700 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4" />
           </button>
@@ -59,7 +59,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full border border-[#EBEAE6] bg-white px-4 py-2 text-sm font-medium text-[#09192F] transition-colors hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="rounded-full border border-[#EBEAE6] bg-white px-4 py-2 text-sm font-medium text-[#09192F] transition-colors hover:bg-[#F3F2EE] dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
           >
             {cancelLabel}
           </button>

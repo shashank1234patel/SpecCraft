@@ -19,13 +19,13 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0B1120]">
+    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#1E293B]">
       <Navbar />
       <main className="mx-auto flex max-w-md flex-col justify-center px-6 py-14">
-        <div className="sc-animate-rise rounded-3xl border border-[#EBEAE6] bg-white p-8 shadow-[0_8px_30px_rgba(9,25,47,0.04)] dark:border-slate-800 dark:bg-[#111827]">
+        <div className="sc-animate-rise rounded-3xl border border-[#EBEAE6] bg-white p-8 shadow-[0_8px_30px_rgba(9,25,47,0.04)] dark:border-slate-600/80 dark:bg-[#2A374C]">
           {submitted ? (
             <div className="text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-950/50 dark:text-emerald-400">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-900/40 dark:text-emerald-400">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <h1 className="mt-4 text-xl font-bold text-[#09192F] dark:text-white">Reset simulated</h1>
@@ -59,7 +59,7 @@ export default function ForgotPassword() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
                   />
                 </div>
                 {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}

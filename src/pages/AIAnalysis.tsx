@@ -314,7 +314,7 @@ export default function AIAnalysis() {
               value={project?.id || ''}
               onChange={(e) => setActiveProjectId(e.target.value)}
               aria-label="Active project context"
-              className="h-8.5 max-w-[210px] rounded-xl border border-[#EBEAE6] bg-white px-3 text-xs font-semibold text-[#09192F] focus:border-[#09192F]/35 focus:outline-none dark:border-slate-700 dark:bg-[#111827] dark:text-slate-100"
+              className="h-8.5 max-w-[210px] rounded-xl border border-[#EBEAE6] bg-white px-3 text-xs font-semibold text-[#09192F] focus:border-[#09192F]/35 focus:outline-none dark:border-slate-500/75 dark:bg-[#2A374C] dark:text-slate-100"
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -332,7 +332,7 @@ export default function AIAnalysis() {
           </span>
         </div>
 
-        <div className="flex items-center rounded-xl border border-[#EBEAE6] bg-white p-0.5 dark:border-slate-700 dark:bg-[#111827]">
+        <div className="flex items-center rounded-xl border border-[#EBEAE6] bg-white p-0.5 dark:border-slate-500/75 dark:bg-[#2A374C]">
           <button
             type="button"
             onClick={() => updateSettings({ aiMode: 'live' })}
@@ -395,7 +395,7 @@ export default function AIAnalysis() {
                   className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     tab === key
                       ? 'bg-[#09192F] text-white dark:bg-amber-500 dark:text-[#09192F]'
-                      : 'border border-[#EBEAE6] bg-white text-[#5B6472] hover:text-[#09192F] dark:border-slate-700 dark:bg-[#111827] dark:text-slate-300'
+                      : 'border border-[#EBEAE6] bg-white text-[#5B6472] hover:text-[#09192F] dark:border-slate-500/75 dark:bg-[#2A374C] dark:text-slate-300'
                   }`}
                 >
                   {label}
@@ -407,7 +407,7 @@ export default function AIAnalysis() {
         ) : (
           <form
             onSubmit={handlePrimarySubmit}
-            className="mt-8 rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_8px_28px_rgba(9,25,47,0.04)] transition-colors focus-within:border-[#F7CE8A] dark:border-slate-800 dark:bg-[#111827] dark:focus-within:border-amber-700/70"
+            className="mt-8 rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_8px_28px_rgba(9,25,47,0.04)] transition-colors focus-within:border-[#F7CE8A] dark:border-slate-600/80 dark:bg-[#2A374C] dark:focus-within:border-amber-700/70"
           >
             {tab === 'idea' && (
               <textarea
@@ -415,7 +415,7 @@ export default function AIAnalysis() {
                 value={ideaInput}
                 onChange={(e) => setIdeaInput(e.target.value)}
                 placeholder="Describe your software idea and AI will structure objectives, roles, and requirements..."
-                className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#09192F] placeholder:text-[#8C93A0] focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#09192F] placeholder:text-[#8C93A0] focus:outline-none dark:text-white dark:placeholder:text-slate-400"
               />
             )}
 
@@ -427,14 +427,14 @@ export default function AIAnalysis() {
                     value={reqTitle}
                     onChange={(e) => setReqTitle(e.target.value)}
                     placeholder="Title (optional)"
-                    className="h-9 rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:border-[#09192F]/30 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:border-[#09192F]/30 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
                   />
                   <input
                     type="text"
                     value={reqRole}
                     onChange={(e) => setReqRole(e.target.value)}
                     placeholder="User role (optional)"
-                    className="h-9 rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:border-[#09192F]/30 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:border-[#09192F]/30 focus:bg-white focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
                   />
                 </div>
                 <textarea
@@ -442,7 +442,7 @@ export default function AIAnalysis() {
                   value={reqDesc}
                   onChange={(e) => setReqDesc(e.target.value)}
                   placeholder='Paste a rough requirement, e.g., "Login should be fast and secure."'
-                  className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#09192F] placeholder:text-[#8C93A0] focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                  className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#09192F] placeholder:text-[#8C93A0] focus:outline-none dark:text-white dark:placeholder:text-slate-400"
                 />
               </div>
             )}
@@ -460,7 +460,7 @@ export default function AIAnalysis() {
             )}
 
             {/* Bottom toolbar */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EBEAE6] pt-3 dark:border-slate-800">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EBEAE6] pt-3 dark:border-slate-600/80">
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
@@ -479,8 +479,8 @@ export default function AIAnalysis() {
                     }}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       tab === key
-                        ? 'bg-[#FFF8EB] text-[#B45309] ring-1 ring-[#F7CE8A] dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-800/60'
-                        : 'border border-[#EBEAE6] bg-white text-[#5B6472] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300'
+                        ? 'bg-[#FFF8EB] text-[#B45309] ring-1 ring-[#F7CE8A] dark:bg-amber-900/40 dark:text-amber-300 dark:ring-amber-800/60'
+                        : 'border border-[#EBEAE6] bg-white text-[#5B6472] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:border-slate-500/75 dark:bg-slate-700/60 dark:text-slate-300'
                     }`}
                   >
                     {label}
@@ -496,14 +496,14 @@ export default function AIAnalysis() {
                       value={genFocus}
                       onChange={(e) => setGenFocus(e.target.value)}
                       placeholder="Focus topic..."
-                      className="h-8 w-28 rounded-lg border border-[#EBEAE6] bg-[#F7F7F5] px-2.5 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      className="h-8 w-28 rounded-lg border border-[#EBEAE6] bg-[#F7F7F5] px-2.5 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:outline-none dark:border-slate-500/75 dark:bg-slate-700 dark:text-white"
                     />
                     <button
                       type="button"
                       disabled={loading}
                       onClick={handleGenerateMore}
                       title={`Add requirements to ${project.name}`}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#EBEAE6] bg-white px-2.5 text-xs font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#EBEAE6] bg-white px-2.5 text-xs font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add</span>
@@ -525,7 +525,7 @@ export default function AIAnalysis() {
         )}
 
         {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700 dark:border-red-700/70 dark:bg-red-900/40 dark:text-red-300">
             {error}
           </div>
         )}
@@ -544,7 +544,7 @@ export default function AIAnalysis() {
                     key={example.text}
                     type="button"
                     onClick={() => handleExampleClick(example)}
-                    className="group flex h-28 flex-col justify-between rounded-2xl border border-[#EBEAE6] bg-white p-4 text-left transition-all hover:border-[#F7CE8A] hover:shadow-[0_6px_20px_rgba(9,25,47,0.04)] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-amber-800/60"
+                    className="group flex h-28 flex-col justify-between rounded-2xl border border-[#EBEAE6] bg-white p-4 text-left transition-all hover:border-[#F7CE8A] hover:shadow-[0_6px_20px_rgba(9,25,47,0.04)] dark:border-slate-600/80 dark:bg-[#2A374C] dark:hover:border-amber-800/60"
                   >
                     <p className="line-clamp-3 text-xs leading-relaxed text-[#4B5563] dark:text-slate-300">
                       {example.text}
@@ -559,8 +559,8 @@ export default function AIAnalysis() {
 
         {/* Idea Result */}
         {tab === 'idea' && ideaResult && (
-          <div className="mt-6 rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
-            <div className="flex flex-col justify-between gap-4 border-b border-[#EBEAE6] pb-4 sm:flex-row sm:items-center dark:border-slate-800">
+          <div className="mt-6 rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#EBEAE6] pb-4 sm:flex-row sm:items-center dark:border-slate-600/80">
               <div>
                 <span className="text-[11px] font-semibold text-[#B45309] dark:text-amber-400">
                   {ideaSource === 'live' ? 'Live Gemini AI' : 'Offline Template'}
@@ -606,7 +606,7 @@ export default function AIAnalysis() {
               <h3 className="text-xs font-semibold text-[#09192F] dark:text-white">
                 Requirements ({ideaResult.functionalRequirements.length})
               </h3>
-              <div className="mt-2 divide-y divide-[#EBEAE6] rounded-xl border border-[#EBEAE6] dark:divide-slate-800 dark:border-slate-700">
+              <div className="mt-2 divide-y divide-[#EBEAE6] rounded-xl border border-[#EBEAE6] dark:divide-slate-600/70 dark:border-slate-500/75">
                 {ideaResult.functionalRequirements.map((f, i) => (
                   <div key={`${f.title}-${i}`} className="p-3.5 text-xs">
                     <p className="font-semibold text-[#09192F] dark:text-white">
@@ -622,8 +622,8 @@ export default function AIAnalysis() {
 
         {/* Improve Result */}
         {tab === 'improve' && improveResult && (
-          <div className="mt-6 rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
-            <div className="flex flex-col justify-between gap-3 border-b border-[#EBEAE6] pb-4 sm:flex-row sm:items-center dark:border-slate-800">
+          <div className="mt-6 rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
+            <div className="flex flex-col justify-between gap-3 border-b border-[#EBEAE6] pb-4 sm:flex-row sm:items-center dark:border-slate-600/80">
               <div>
                 <span className="text-[11px] font-semibold text-[#B45309] dark:text-amber-400">
                   {improveSource === 'live' ? 'Live Gemini AI' : 'Offline Template'}
@@ -645,7 +645,7 @@ export default function AIAnalysis() {
             </div>
 
             <div className="mt-4 space-y-4 text-sm">
-              <p className="rounded-xl border border-[#D4ECD9] bg-[#F2FBF4] p-4 text-[#09192F] dark:border-emerald-900/50 dark:bg-emerald-950/25 dark:text-slate-100">
+              <p className="rounded-xl border border-[#D4ECD9] bg-[#F2FBF4] p-4 text-[#09192F] dark:border-emerald-700/60 dark:bg-emerald-900/25 dark:text-slate-100">
                 {improveResult.improvedDescription}
               </p>
               <p className="text-xs text-[#5B6472] dark:text-slate-300">
@@ -675,8 +675,8 @@ export default function AIAnalysis() {
 
         {/* Review Result */}
         {tab === 'review' && reviewResult && (
-          <div className="mt-6 rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EBEAE6] pb-4 dark:border-slate-800">
+          <div className="mt-6 rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EBEAE6] pb-4 dark:border-slate-600/80">
               <div>
                 <span className="text-[11px] font-semibold text-[#B45309] dark:text-amber-400">
                   {reviewSource === 'live' ? 'Live Gemini AI' : 'Offline Review'}

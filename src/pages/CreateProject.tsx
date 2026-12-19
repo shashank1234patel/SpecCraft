@@ -132,18 +132,18 @@ export default function CreateProject() {
         <button
           type="button"
           onClick={() => handleSaveDraft(false)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] bg-white px-4 py-2 text-xs font-semibold text-[#09192F] transition-colors hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-4 py-2 text-xs font-semibold text-[#09192F] transition-colors hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           <Save className="h-3.5 w-3.5" />
           <span>Save Draft</span>
         </button>
       }
     >
-      <div className="mb-6">
+      <div className="mb-5">
         <ProgressBar steps={STEPS} currentStep={step} onStepClick={(idx) => setStep(idx)} />
       </div>
 
-      <div className="rounded-3xl border border-[#EBEAE6] bg-white p-6 shadow-[0_6px_24px_rgba(9,25,47,0.035)] sm:p-7 dark:border-slate-800 dark:bg-[#111827]">
+      <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-[#111827]">
         {step === 0 && (
           <div className="space-y-5">
             <h2 className="text-lg font-bold text-[#09192F] dark:text-white">Basic Information</h2>
@@ -331,7 +331,7 @@ export default function CreateProject() {
                 <button
                   type="button"
                   onClick={() => addListItem('goals', newGoal, () => setNewGoal(''))}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#09192F] px-4 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#09192F] px-4 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add</span>
@@ -388,7 +388,7 @@ export default function CreateProject() {
                 <button
                   type="button"
                   onClick={addRole}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#EBEAE6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#EBEAE6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Role</span>
@@ -473,7 +473,7 @@ export default function CreateProject() {
                   <button
                     type="button"
                     onClick={() => addListItem('included', newIncluded, () => setNewIncluded(''))}
-                    className="rounded-full bg-[#09192F] px-4 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+                    className="rounded-xl bg-[#09192F] px-4 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
                   >
                     Add
                   </button>
@@ -524,7 +524,7 @@ export default function CreateProject() {
                   <button
                     type="button"
                     onClick={() => addListItem('excluded', newExcluded, () => setNewExcluded(''))}
-                    className="rounded-full bg-[#09192F] px-4 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+                    className="rounded-xl bg-[#09192F] px-4 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
                   >
                     Add
                   </button>
@@ -591,7 +591,7 @@ export default function CreateProject() {
             type="button"
             disabled={step === 0}
             onClick={() => setStep((s) => Math.max(0, s - 1))}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] bg-white px-4 py-2 text-sm font-medium text-[#09192F] transition-colors hover:bg-[#F3F2EE] disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-4 py-2 text-sm font-medium text-[#09192F] transition-colors hover:bg-[#F3F2EE] disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
@@ -600,7 +600,7 @@ export default function CreateProject() {
           <button
             type="button"
             onClick={handleNext}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#09192F] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
           >
             <span>{step === STEPS.length - 1 ? 'Continue to Requirements' : 'Next'}</span>
             <ArrowRight className="h-4 w-4" />

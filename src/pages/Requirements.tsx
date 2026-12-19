@@ -70,11 +70,11 @@ export default function Requirements() {
   if (!draft) {
     return (
       <DashboardShell title="Requirements">
-        <div className="rounded-3xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-[#111827]">
           <p className="text-sm font-semibold text-[#09192F] dark:text-white">No project selected</p>
           <Link
             to="/projects/new"
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#09192F] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#09192F] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
           >
             New SRS Project
           </Link>
@@ -200,7 +200,7 @@ export default function Requirements() {
               navigate(`/requirements?projectId=${encodeURIComponent(e.target.value)}`);
             }}
             aria-label="Active project"
-            className="h-9 max-w-[200px] rounded-full border border-[#EBEAE6] bg-white px-3.5 text-xs font-semibold text-[#09192F] dark:border-slate-700 dark:bg-[#111827] dark:text-slate-100"
+            className="h-9 max-w-[200px] rounded-xl border border-[#EBEAE6] bg-white px-3 text-xs font-semibold text-[#09192F] dark:border-slate-700 dark:bg-[#111827] dark:text-slate-100"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -211,7 +211,7 @@ export default function Requirements() {
           <button
             type="button"
             onClick={handleGenerateSRS}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] whitespace-nowrap dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] whitespace-nowrap dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Generate SRS</span>
@@ -220,7 +220,7 @@ export default function Requirements() {
       }
     >
       {/* Readiness bar */}
-      <div className="mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-[#EBEAE6] bg-white px-5 py-3.5 shadow-[0_4px_20px_rgba(9,25,47,0.03)] sm:flex-row sm:items-center dark:border-slate-800 dark:bg-[#111827]">
+      <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#EBEAE6] bg-white px-5 py-3.5 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-[#111827]">
         <div className="flex items-center gap-3">
           <span className="font-mono text-sm font-bold text-[#09192F] tabular-nums dark:text-white">
             {report.score}%
@@ -233,7 +233,7 @@ export default function Requirements() {
         </div>
         <Link
           to={`/ai-assistant?projectId=${encodeURIComponent(draft.id)}`}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFF8EB] px-3.5 py-1.5 text-xs font-semibold text-[#B45309] ring-1 ring-[#F7CE8A] hover:bg-[#FEF0D1] whitespace-nowrap dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-700/60"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#FFF8EB] px-3.5 py-1.5 text-xs font-semibold text-[#B45309] ring-1 ring-[#F7CE8A] hover:bg-[#FEF0D1] whitespace-nowrap dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-700/60"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>AI Review</span>
@@ -241,7 +241,7 @@ export default function Requirements() {
       </div>
 
       {/* Category tabs */}
-      <div className="mb-6 flex flex-wrap gap-1 rounded-full border border-[#EBEAE6] bg-white p-1 shadow-[0_2px_10px_rgba(9,25,47,0.025)] dark:border-slate-800 dark:bg-[#111827]">
+      <div className="mb-5 flex flex-wrap gap-1 rounded-xl border border-[#EBEAE6] bg-white p-1 dark:border-slate-800 dark:bg-[#111827]">
         {(
           [
             ['functional', `Functional (${draft.functionalRequirements.length})`],
@@ -255,7 +255,7 @@ export default function Requirements() {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
               tab === key
                 ? 'bg-[#09192F] text-white dark:bg-amber-500 dark:text-[#09192F]'
                 : 'text-[#5B6472] hover:text-[#09192F] dark:text-slate-400 dark:hover:text-white'
@@ -268,7 +268,7 @@ export default function Requirements() {
 
       {tab === 'functional' && (
         <div className="space-y-5">
-          <div className="rounded-3xl border border-[#EBEAE6] bg-white p-5 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
             <h2 className="text-sm font-bold text-[#09192F] dark:text-white">
               {editingFrId ? `Edit ${editingFrId}` : 'Add Requirement'}
             </h2>
@@ -318,7 +318,7 @@ export default function Requirements() {
               <button
                 type="button"
                 onClick={submitFr}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>{editingFrId ? 'Save' : 'Add'}</span>
@@ -333,7 +333,7 @@ export default function Requirements() {
                     setFrExpected('');
                     setFrRole('');
                   }}
-                  className="rounded-full border border-[#EBEAE6] px-4 py-2 text-xs font-medium text-[#5B6472] hover:bg-[#F3F2EE] dark:border-slate-700 dark:text-slate-300"
+                  className="rounded-xl border border-[#EBEAE6] px-4 py-2 text-xs font-medium text-[#5B6472] hover:bg-[#F3F2EE] dark:border-slate-700 dark:text-slate-300"
                 >
                   Cancel
                 </button>
@@ -341,7 +341,7 @@ export default function Requirements() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#EBEAE6] bg-white shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+          <div className="overflow-x-auto rounded-2xl border border-[#EBEAE6] bg-white dark:border-slate-800 dark:bg-[#111827]">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#EBEAE6] text-xs font-medium text-[#5B6472] dark:border-slate-800 dark:text-slate-400">
@@ -431,7 +431,7 @@ export default function Requirements() {
 
       {tab === 'nonfunctional' && (
         <div className="space-y-5">
-          <div className="rounded-3xl border border-[#EBEAE6] bg-white p-5 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
             <h2 className="text-sm font-bold text-[#09192F] dark:text-white">Add Quality Requirement</h2>
             <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <select
@@ -484,14 +484,14 @@ export default function Requirements() {
             <button
               type="button"
               onClick={submitNfr}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add</span>
             </button>
           </div>
 
-          <div className="divide-y divide-[#EBEAE6] rounded-2xl border border-[#EBEAE6] bg-white shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:divide-slate-800 dark:border-slate-800 dark:bg-[#111827]">
+          <div className="divide-y divide-[#EBEAE6] rounded-2xl border border-[#EBEAE6] bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#111827]">
             {draft.nonFunctionalRequirements.length === 0 ? (
               <p className="px-5 py-10 text-center text-xs text-[#5B6472]">No quality requirements yet.</p>
             ) : (
@@ -534,7 +534,7 @@ export default function Requirements() {
       )}
 
       {tab === 'technical' && (
-        <div className="rounded-3xl border border-[#EBEAE6] bg-white p-6 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {(
               [
@@ -573,7 +573,7 @@ export default function Requirements() {
           <button
             type="button"
             onClick={() => persist(draft, 'Saved')}
-            className="mt-5 rounded-full bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+            className="mt-5 rounded-xl bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
           >
             Save
           </button>
@@ -581,7 +581,7 @@ export default function Requirements() {
       )}
 
       {tab === 'system' && (
-        <div className="rounded-3xl border border-[#EBEAE6] bg-white p-6 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {(
               [
@@ -618,7 +618,7 @@ export default function Requirements() {
           <button
             type="button"
             onClick={() => persist(draft, 'Saved')}
-            className="mt-5 rounded-full bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+            className="mt-5 rounded-xl bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
           >
             Save
           </button>
@@ -626,7 +626,7 @@ export default function Requirements() {
       )}
 
       {tab === 'interfaces' && (
-        <div className="rounded-3xl border border-[#EBEAE6] bg-white p-6 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
           <div className="space-y-4">
             {(
               [
@@ -651,7 +651,7 @@ export default function Requirements() {
           <button
             type="button"
             onClick={() => persist(draft, 'Saved')}
-            className="mt-5 rounded-full bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+            className="mt-5 rounded-xl bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
           >
             Save
           </button>
@@ -661,7 +661,7 @@ export default function Requirements() {
       <div className="mt-6 flex items-center justify-end gap-2.5">
         <Link
           to={`/ai-assistant?projectId=${encodeURIComponent(draft.id)}`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] bg-white px-4 py-2.5 text-sm font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-4 py-2.5 text-sm font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
         >
           <Sparkles className="h-4 w-4 text-[#F59E0B]" />
           <span>AI Assistant</span>
@@ -669,7 +669,7 @@ export default function Requirements() {
         <button
           type="button"
           onClick={handleGenerateSRS}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#09192F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
         >
           <span>Generate SRS</span>
           <ArrowRight className="h-4 w-4" />

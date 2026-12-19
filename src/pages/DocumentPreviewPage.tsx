@@ -68,11 +68,11 @@ export default function DocumentPreviewPage() {
   if (!doc) {
     return (
       <DashboardShell title="Document not found">
-        <div className="rounded-3xl border border-dashed border-[#D7D5CE] bg-white p-12 text-center dark:border-slate-700 dark:bg-[#111827]">
+        <div className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white p-12 text-center dark:border-slate-700 dark:bg-[#111827]">
           <p className="text-sm text-[#5B6472] dark:text-slate-400">Select a saved document from your library.</p>
           <Link
             to="/documents"
-            className="mt-4 inline-flex rounded-full bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+            className="mt-4 inline-flex rounded-xl bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
           >
             Go to Documents
           </Link>
@@ -271,11 +271,11 @@ export default function DocumentPreviewPage() {
       subtitle={`v${doc.version} · Saved ${formatDateTime(lastSaved)}`}
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-full border border-[#EBEAE6] bg-white p-0.5 dark:border-slate-700 dark:bg-[#111827]">
+          <div className="flex items-center rounded-xl border border-[#EBEAE6] bg-white p-0.5 dark:border-slate-700 dark:bg-[#111827]">
             <button
               type="button"
               onClick={() => setMode('edit')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${
                 mode === 'edit'
                   ? 'bg-[#09192F] text-white dark:bg-amber-500 dark:text-[#09192F]'
                   : 'text-[#5B6472] dark:text-slate-400'
@@ -287,7 +287,7 @@ export default function DocumentPreviewPage() {
             <button
               type="button"
               onClick={() => setMode('preview')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${
                 mode === 'preview'
                   ? 'bg-[#09192F] text-white dark:bg-amber-500 dark:text-[#09192F]'
                   : 'text-[#5B6472] dark:text-slate-400'
@@ -304,7 +304,7 @@ export default function DocumentPreviewPage() {
             onClick={handleUndo}
             title="Undo"
             aria-label="Undo"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#EBEAE6] bg-white text-[#09192F] disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#EBEAE6] bg-white text-[#09192F] disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </button>
@@ -314,7 +314,7 @@ export default function DocumentPreviewPage() {
             onClick={handleRedo}
             title="Redo"
             aria-label="Redo"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#EBEAE6] bg-white text-[#09192F] disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#EBEAE6] bg-white text-[#09192F] disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </button>
@@ -322,7 +322,7 @@ export default function DocumentPreviewPage() {
           <button
             type="button"
             onClick={handleManualSave}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <Save className="h-3.5 w-3.5" />
             <span>Save</span>
@@ -332,7 +332,7 @@ export default function DocumentPreviewPage() {
             type="button"
             disabled={exporting !== null}
             onClick={handleExportPDF}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#09192F] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#132C4E] whitespace-nowrap dark:bg-amber-500 dark:text-[#09192F]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#132C4E] whitespace-nowrap dark:bg-amber-500 dark:text-[#09192F]"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{exporting === 'pdf' ? '...' : 'PDF'}</span>
@@ -341,7 +341,7 @@ export default function DocumentPreviewPage() {
             type="button"
             disabled={exporting !== null}
             onClick={handleExportDOCX}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{exporting === 'docx' ? '...' : 'DOCX'}</span>
@@ -352,7 +352,7 @@ export default function DocumentPreviewPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* LEFT: Sections */}
         <aside className="no-print lg:col-span-3">
-          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-3 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-3 dark:border-slate-800 dark:bg-[#111827]">
             <div className="mb-2 flex items-center justify-between px-2">
               <h2 className="text-xs font-bold text-[#09192F] dark:text-white">
                 Sections ({doc.sections.length})
@@ -424,7 +424,7 @@ export default function DocumentPreviewPage() {
         {/* CENTER: Editor or Preview */}
         <section className="lg:col-span-6">
           {mode === 'edit' && activeSection ? (
-            <div className="rounded-3xl border border-[#EBEAE6] bg-white p-6 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+            <div className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
               <div className="flex items-start justify-between gap-3">
                 <input
                   type="text"
@@ -438,7 +438,7 @@ export default function DocumentPreviewPage() {
                   onClick={() => setSectionToDelete(activeSection)}
                   title="Delete section"
                   aria-label="Delete section"
-                  className="rounded-full border border-[#EBEAE6] p-2.5 text-[#8C93A0] hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:hover:bg-red-950/40"
+                  className="rounded-xl border border-[#EBEAE6] p-2.5 text-[#8C93A0] hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:hover:bg-red-950/40"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -493,7 +493,7 @@ export default function DocumentPreviewPage() {
                 <button
                   type="button"
                   onClick={() => addTableToSection(activeSection.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] px-3.5 py-1.5 text-xs font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] px-3.5 py-1.5 text-xs font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   <TableIcon className="h-3.5 w-3.5" />
                   <span>Add Table</span>
@@ -501,7 +501,7 @@ export default function DocumentPreviewPage() {
               </div>
             </div>
           ) : (
-            <article className="rounded-3xl border border-[#EBEAE6] bg-white p-8 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+            <article className="rounded-2xl border border-[#EBEAE6] bg-white p-8 dark:border-slate-800 dark:bg-[#111827]">
               <div className="border-b border-[#EBEAE6] pb-6 dark:border-slate-700">
                 <p className="text-xs font-semibold text-[#B45309] dark:text-amber-400">
                   Software Requirement Specification
@@ -566,7 +566,7 @@ export default function DocumentPreviewPage() {
 
         {/* RIGHT: Info & AI */}
         <aside className="no-print space-y-4 lg:col-span-3">
-          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-4 dark:border-slate-800 dark:bg-[#111827]">
             <h2 className="text-xs font-bold text-[#09192F] dark:text-white">Details</h2>
             <div className="mt-3 space-y-3 text-xs">
               <div className="flex items-center justify-between">
@@ -603,7 +603,7 @@ export default function DocumentPreviewPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-4 dark:border-slate-800 dark:bg-[#111827]">
             <h2 className="text-xs font-bold text-[#09192F] dark:text-white">AI Rewrite</h2>
             <textarea
               rows={3}
@@ -616,7 +616,7 @@ export default function DocumentPreviewPage() {
               type="button"
               disabled={aiBusy || !activeSection}
               onClick={handleRegenerateSection}
-              className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#09192F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] disabled:opacity-50 dark:bg-amber-500 dark:text-[#09192F]"
+              className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#09192F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] disabled:opacity-50 dark:bg-amber-500 dark:text-[#09192F]"
             >
               {aiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               <span>Rewrite Section</span>

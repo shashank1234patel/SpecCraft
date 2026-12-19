@@ -20,10 +20,10 @@ export default function Settings() {
     pushToast,
   } = useApp();
 
-  const [name, setName] = useState(user?.name || 'Alex Morgan');
-  const [email, setEmail] = useState(user?.email || 'alex.morgan@speccraft.demo');
-  const [role, setRole] = useState(user?.role || 'Software Architect');
-  const [organization, setOrganization] = useState(user?.organization || 'Northwind Engineering');
+  const [name, setName] = useState(user?.name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [role, setRole] = useState(user?.role || '');
+  const [organization, setOrganization] = useState(user?.organization || '');
   const [confirmReset, setConfirmReset] = useState(false);
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -41,7 +41,7 @@ export default function Settings() {
   };
 
   return (
-    <DashboardShell title="Settings" subtitle="Manage your profile and workspace preferences.">
+    <DashboardShell title="Settings">
       <div className="space-y-4">
         <form
           onSubmit={handleSaveProfile}
@@ -180,7 +180,7 @@ export default function Settings() {
         <section className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
           <h2 className="text-sm font-bold text-[#09192F] dark:text-white">Workspace Data</h2>
           <p className="mt-1 text-xs text-[#8C93A0] dark:text-slate-400">
-            Clear your browser data and restore starter samples.
+            Remove all saved projects, documents, and activity from this browser.
           </p>
           <button
             type="button"
@@ -188,16 +188,16 @@ export default function Settings() {
             className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Data</span>
+            <span>Clear All Data</span>
           </button>
         </section>
       </div>
 
       <ConfirmDialog
         open={confirmReset}
-        title="Reset workspace?"
-        description="This replaces your saved documents with starter samples."
-        confirmLabel="Reset"
+        title="Clear all workspace data?"
+        description="This permanently removes your saved projects, documents, and updates from this browser."
+        confirmLabel="Clear Data"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {
           resetDemoWorkspace();

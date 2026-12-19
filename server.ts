@@ -156,6 +156,195 @@ async function createApp() {
     }
   });
 
+  app.post('/api/ai/analyze-project-full', async (req: Request, res: Response) => {
+    const projectName = clampString(req.body?.projectName, 160);
+    const description = clampString(req.body?.description, 4000);
+    const mainPurpose = clampString(req.body?.mainPurpose, 1000);
+    const additionalInfo = clampString(req.body?.additionalInfo, 2000);
+    const otherUser = clampString(req.body?.otherUser, 200);
+    const targetUsers = Array.isArray(req.body?.targetUsers)
+      ? req.body.targetUsers
+          .slice(0, 12)
+          .map((u: unknown) => clampString(u, 80))
+          .filter(Boolean)
+      : [];
+
+    if (description.length < 10) {
+      res.status(400).json({ error: 'Please describe your project idea in at least 10 characters.' });
+      return;
+    }
+
+    const ai = getGeminiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'Live Gemini AI is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets, or switch to Demo Mode.',
+      });
+      return;
+    }
+
+    const audienceText = [
+      ...targetUsers.filter((u: string) => u !== 'Other'),
+      otherUser,
+    ]
+      .filter(Boolean)
+      .join(', ');
+
+    try {
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction: [
+          'You are SpecCraft AI acting as a Senior Software Architect, Business Analyst, System Designer, Technical Consultant, and Software Requirement Engineer.',
+          'Your user may be a beginner or student who only has a project idea. Do NOT expect them to know technical choices.',
+          'Analyze their idea deeply and make smart, PROJECT-SPECIFIC technology recommendations tailored to the real scale and domain. Do NOT recommend the exact same stack for every project and do NOT overengineer small projects (for example, suggest simple SQLite/Supabase/static hosting for tiny prototypes, PostgreSQL for relational transactional apps like food delivery/banking/college portals, MongoDB/Firestore for flexible real-time catalogs, Python/FastAPI for ML/data apps, React Native/Flutter for mobile-first apps).',
+          'For every recommendation, explain in simple English: purpose, why you selected it for this project, whether it is Essential or Optional, and a simpler alternative. Never claim a technology is mandatory when it is only one valid option.',
+          'Write testable functional requirements using "The system shall..." phrasing and measurable non-functional targets.',
+          'Clearly place assumptions inside the assumptions array instead of inventing confirmed business rules. Report any conflicting requirements inside conflictsDetected and only ask 2-4 simple non-technical follow-up questions in followUpQuestions.',
+        ].join(' '),
+        input: [
+          `Project Name: ${projectName || 'Infer a suitable name from the idea'}`,
+          `Project Description: ${description}`,
+          audienceText ? `Target Users: ${audienceText}` : 'Target Users: Infer from the description',
+          mainPurpose ? `Main Purpose: ${mainPurpose}` : '',
+          additionalInfo ? `Additional Information: ${additionalInfo}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              projectName: { type: 'string' },
+              projectType: { type: 'string' },
+              category: { type: 'string' },
+              overview: { type: 'string' },
+              purpose: { type: 'string' },
+              problemsSolved: { type: 'string' },
+              expectedOutcomes: { type: 'string' },
+              objectives: { type: 'array', items: { type: 'string' } },
+              scopeIncluded: { type: 'array', items: { type: 'string' } },
+              scopeExcluded: { type: 'array', items: { type: 'string' } },
+              targetAudience: { type: 'string' },
+              userRoles: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    name: { type: 'string' },
+                    responsibilities: { type: 'string' },
+                    permissions: { type: 'string' },
+                  },
+                  required: ['name', 'responsibilities', 'permissions'],
+                },
+              },
+              mainFeatures: { type: 'array', items: { type: 'string' } },
+              functionalRequirements: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    description: { type: 'string' },
+                    priority: { type: 'string', enum: ['High', 'Medium', 'Low'] },
+                    userRole: { type: 'string' },
+                    expectedResult: { type: 'string' },
+                  },
+                  required: ['title', 'description', 'priority', 'userRole', 'expectedResult'],
+                },
+              },
+              nonFunctionalRequirements: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    category: { type: 'string' },
+                    description: { type: 'string' },
+                    metric: { type: 'string' },
+                  },
+                  required: ['category', 'description', 'metric'],
+                },
+              },
+              recommendations: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    layer: { type: 'string' },
+                    technology: { type: 'string' },
+                    purpose: { type: 'string' },
+                    whySelected: { type: 'string' },
+                    essential: { type: 'string', enum: ['Essential', 'Optional'] },
+                    simplerAlternative: { type: 'string' },
+                  },
+                  required: ['layer', 'technology', 'purpose', 'whySelected', 'essential', 'simplerAlternative'],
+                },
+              },
+              frontendArchitecture: { type: 'string' },
+              backendArchitecture: { type: 'string' },
+              databaseNotes: { type: 'string' },
+              apiIntegrationsNotes: { type: 'string' },
+              authenticationRequirements: { type: 'string' },
+              securityRequirements: { type: 'array', items: { type: 'string' } },
+              systemArchitecture: { type: 'string' },
+              hardwareRequirements: { type: 'string' },
+              softwareRequirements: { type: 'string' },
+              networkRequirements: { type: 'string' },
+              browserSupport: { type: 'string' },
+              operatingSystems: { type: 'string' },
+              deploymentSummary: { type: 'string' },
+              futureEnhancements: { type: 'array', items: { type: 'string' } },
+              assumptions: { type: 'array', items: { type: 'string' } },
+              conflictsDetected: { type: 'array', items: { type: 'string' } },
+              followUpQuestions: { type: 'array', items: { type: 'string' } },
+            },
+            required: [
+              'projectName',
+              'projectType',
+              'category',
+              'overview',
+              'purpose',
+              'objectives',
+              'scopeIncluded',
+              'scopeExcluded',
+              'targetAudience',
+              'userRoles',
+              'mainFeatures',
+              'functionalRequirements',
+              'nonFunctionalRequirements',
+              'recommendations',
+              'frontendArchitecture',
+              'backendArchitecture',
+              'databaseNotes',
+              'apiIntegrationsNotes',
+              'authenticationRequirements',
+              'securityRequirements',
+              'systemArchitecture',
+              'hardwareRequirements',
+              'softwareRequirements',
+              'deploymentSummary',
+              'futureEnhancements',
+              'assumptions',
+              'conflictsDetected',
+              'followUpQuestions',
+            ],
+          },
+        },
+      });
+
+      const data = parseJsonSafe<Record<string, unknown>>(
+        interaction.output_text,
+        'Empty response received from Gemini AI.'
+      );
+      res.json({ result: data, source: 'gemini-helium' });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to analyze project.';
+      console.error('AI analyze-project-full error:', message);
+      res.status(502).json({ error: `Gemini AI request failed: ${message}` });
+    }
+  });
+
   app.post('/api/ai/generate-requirements', async (req: Request, res: Response) => {
     const projectName = clampString(req.body?.projectName, 200);
     const description = clampString(req.body?.description, 3000);

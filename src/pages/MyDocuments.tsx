@@ -78,7 +78,6 @@ export default function MyDocuments() {
   return (
     <DashboardShell
       title="Documents"
-      subtitle="All your saved SRS files in one place."
       actions={
         <Link
           to="/projects/new"

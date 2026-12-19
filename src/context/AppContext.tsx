@@ -434,12 +434,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const resetDemoWorkspace = useCallback(() => {
     clearAllDemoData();
-    const nextProjects = loadProjects();
-    setProjects(nextProjects);
-    setDocuments(loadDocuments());
-    setActivities(loadActivities());
-    setActiveProjectIdState(nextProjects[0]?.id || '');
-    pushToast({ type: 'info', title: 'Workspace reset to starter samples' });
+    setProjects([]);
+    setDocuments([]);
+    setActivities([]);
+    setActiveProjectIdState('');
+    pushToast({ type: 'info', title: 'All workspace data cleared' });
   }, [pushToast]);
 
   const activeProject = projects.find((p) => p.id === activeProjectId) || projects[0] || null;

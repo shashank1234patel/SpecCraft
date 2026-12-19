@@ -5,7 +5,6 @@ import type {
   UserProfile,
   UserSettings,
 } from '../types/srs';
-import { createInitialDemoState } from '../data/demoData';
 
 const KEYS = {
   user: 'speccraft_user_v1',
@@ -15,6 +14,7 @@ const KEYS = {
   settings: 'speccraft_settings_v1',
   activeProjectId: 'speccraft_active_project_v1',
   seeded: 'speccraft_seeded_v1',
+  cleanV2: 'speccraft_clean_state_v2',
 };
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -49,14 +49,15 @@ function writeJson<T>(key: string, value: T): void {
 
 export function ensureInitialSeed(): void {
   if (typeof window === 'undefined') return;
-  const alreadySeeded = window.localStorage.getItem(KEYS.seeded);
-  if (!alreadySeeded) {
-    const demo = createInitialDemoState();
-    writeJson(KEYS.projects, demo.projects);
-    writeJson(KEYS.documents, demo.documents);
-    writeJson(KEYS.activities, demo.activities);
-    writeJson(KEYS.activeProjectId, demo.projects[0]?.id || '');
-    window.localStorage.setItem(KEYS.seeded, 'true');
+  const cleaned = window.localStorage.getItem(KEYS.cleanV2);
+  if (!cleaned) {
+    // Wipe any previously seeded/stored workspace data so the app starts completely empty.
+    window.localStorage.removeItem(KEYS.projects);
+    window.localStorage.removeItem(KEYS.documents);
+    window.localStorage.removeItem(KEYS.activities);
+    window.localStorage.removeItem(KEYS.activeProjectId);
+    window.localStorage.removeItem(KEYS.seeded);
+    window.localStorage.setItem(KEYS.cleanV2, 'true');
   }
 }
 
@@ -114,6 +115,10 @@ export function saveActiveProjectId(id: string): void {
 }
 
 export function clearAllDemoData(): void {
-  Object.values(KEYS).forEach((k) => window.localStorage.removeItem(k));
-  ensureInitialSeed();
+  window.localStorage.removeItem(KEYS.projects);
+  window.localStorage.removeItem(KEYS.documents);
+  window.localStorage.removeItem(KEYS.activities);
+  window.localStorage.removeItem(KEYS.activeProjectId);
+  window.localStorage.removeItem(KEYS.seeded);
+  window.localStorage.setItem(KEYS.cleanV2, 'true');
 }

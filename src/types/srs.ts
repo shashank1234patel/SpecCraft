@@ -77,6 +77,88 @@ export interface ExternalInterfaceRequirements {
   communicationInterface: string;
 }
 
+export interface TechRecommendationItem {
+  id: string;
+  layer: string;
+  technology: string;
+  purpose: string;
+  whySelected: string;
+  essential: 'Essential' | 'Optional';
+  simplerAlternative: string;
+}
+
+export interface ProjectArchitectureData {
+  recommendations: TechRecommendationItem[];
+  frontendArchitecture: string;
+  backendArchitecture: string;
+  databaseNotes: string;
+  apiIntegrationsNotes: string;
+  authenticationRequirements: string;
+  securityRequirements: string[];
+  systemArchitecture: string;
+  deploymentSummary: string;
+  source?: AIMode;
+}
+
+export interface FullProjectIdeaInput {
+  projectName: string;
+  description: string;
+  targetUsers: string[];
+  otherUser?: string;
+  mainPurpose?: string;
+  additionalInfo?: string;
+}
+
+export interface FullProjectAnalysis {
+  projectName: string;
+  projectType: string;
+  category: string;
+  overview: string;
+  purpose: string;
+  problemsSolved: string;
+  expectedOutcomes: string;
+  objectives: string[];
+  scopeIncluded: string[];
+  scopeExcluded: string[];
+  targetAudience: string;
+  userRoles: Array<{
+    name: string;
+    responsibilities: string;
+    permissions: string;
+  }>;
+  mainFeatures: string[];
+  functionalRequirements: Array<{
+    title: string;
+    description: string;
+    priority: PriorityLevel;
+    userRole: string;
+    expectedResult: string;
+  }>;
+  nonFunctionalRequirements: Array<{
+    category: string;
+    description: string;
+    metric: string;
+  }>;
+  recommendations: TechRecommendationItem[];
+  frontendArchitecture: string;
+  backendArchitecture: string;
+  databaseNotes: string;
+  apiIntegrationsNotes: string;
+  authenticationRequirements: string;
+  securityRequirements: string[];
+  systemArchitecture: string;
+  hardwareRequirements: string;
+  softwareRequirements: string;
+  networkRequirements: string;
+  browserSupport: string;
+  operatingSystems: string;
+  deploymentSummary: string;
+  futureEnhancements: string[];
+  assumptions: string[];
+  conflictsDetected: string[];
+  followUpQuestions: string[];
+}
+
 export interface ProjectData {
   id: string;
   name: string;
@@ -108,6 +190,7 @@ export interface ProjectData {
   interfaces: ExternalInterfaceRequirements;
   assumptions: string[];
   futureEnhancements: string[];
+  architecture?: ProjectArchitectureData;
 }
 
 export interface SRSTable {

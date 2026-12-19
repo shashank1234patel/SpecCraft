@@ -56,7 +56,6 @@ export default function Dashboard() {
   return (
     <DashboardShell
       title={firstName ? `Welcome back, ${firstName}!` : 'Dashboard'}
-      subtitle="Create and manage your SRS documents."
     >
       {/* Minimal KPI row */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="Workspace overview">
@@ -66,11 +65,11 @@ export default function Dashboard() {
         <StatCard label="Drafts" value={draftCount} icon={Clock} />
       </section>
 
-      {/* Clean visual starter cards */}
-      <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Quick actions">
+      {/* Clean visual starter cards — descriptions reveal smoothly on hover or touch */}
+      <section className="mt-6 grid grid-cols-1 items-start gap-4 sm:grid-cols-3" aria-label="Quick actions">
         <Link
           to="/projects/new"
-          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all hover:border-[#F7CE8A] hover:shadow-[0_8px_24px_rgba(9,25,47,0.05)] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-amber-700/60"
+          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F7CE8A] hover:shadow-[0_10px_26px_rgba(9,25,47,0.06)] active:scale-[0.99] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-amber-700/60"
         >
           <div className="flex h-28 items-center justify-center rounded-xl bg-[#FFF8EB] p-4 dark:bg-amber-950/25">
             <div className="w-full max-w-[160px] rounded-xl border border-[#F7CE8A]/80 bg-white p-3 shadow-xs transition-transform duration-300 group-hover:-translate-y-0.5 dark:border-amber-800/50 dark:bg-slate-900">
@@ -85,17 +84,19 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-          <div className="px-2.5 pt-3.5 pb-2">
+          <div className="px-2.5 pt-3 pb-1.5">
             <h2 className="text-sm font-semibold text-[#09192F] dark:text-white">Create New SRS</h2>
-            <p className="mt-0.5 text-xs text-[#5B6472] dark:text-slate-400">
-              Start a structured spec step by step.
-            </p>
+            <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-300 ease-out group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 group-active:grid-rows-[1fr] group-active:opacity-100">
+              <p className="overflow-hidden pt-1 text-xs leading-relaxed text-[#5B6472] dark:text-slate-400">
+                Start a structured spec step by step.
+              </p>
+            </div>
           </div>
         </Link>
 
         <Link
           to="/templates"
-          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all hover:border-[#D4ECD9] hover:shadow-[0_8px_24px_rgba(9,25,47,0.05)] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-emerald-800/60"
+          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4ECD9] hover:shadow-[0_10px_26px_rgba(9,25,47,0.06)] active:scale-[0.99] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-emerald-800/60"
         >
           <div className="flex h-28 items-center justify-center rounded-xl bg-[#F2FBF4] p-4 dark:bg-emerald-950/20">
             <div className="relative flex w-full max-w-[160px] flex-col items-center">
@@ -111,17 +112,19 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-          <div className="px-2.5 pt-3.5 pb-2">
+          <div className="px-2.5 pt-3 pb-1.5">
             <h2 className="text-sm font-semibold text-[#09192F] dark:text-white">Use a Template</h2>
-            <p className="mt-0.5 text-xs text-[#5B6472] dark:text-slate-400">
-              Pick a ready-made software blueprint.
-            </p>
+            <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-300 ease-out group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 group-active:grid-rows-[1fr] group-active:opacity-100">
+              <p className="overflow-hidden pt-1 text-xs leading-relaxed text-[#5B6472] dark:text-slate-400">
+                Pick a ready-made software blueprint.
+              </p>
+            </div>
           </div>
         </Link>
 
         <Link
           to="/ai-assistant"
-          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all hover:border-[#09192F]/25 hover:shadow-[0_8px_24px_rgba(9,25,47,0.05)] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-600"
+          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#09192F]/25 hover:shadow-[0_10px_26px_rgba(9,25,47,0.06)] active:scale-[0.99] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-600"
         >
           <div className="flex h-28 flex-col items-center justify-center gap-2.5 rounded-xl bg-[#F3F2EE] p-4 dark:bg-slate-800/70">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#FDE68A] via-[#F59E0B] to-[#D97706] shadow-[0_6px_18px_rgba(245,158,11,0.35)] transition-transform duration-300 group-hover:scale-105">
@@ -132,11 +135,13 @@ export default function Dashboard() {
               <span className="h-2.5 w-2.5 rounded-full bg-[#09192F] dark:bg-amber-400" />
             </div>
           </div>
-          <div className="px-2.5 pt-3.5 pb-2">
+          <div className="px-2.5 pt-3 pb-1.5">
             <h2 className="text-sm font-semibold text-[#09192F] dark:text-white">AI Assistant</h2>
-            <p className="mt-0.5 text-xs text-[#5B6472] dark:text-slate-400">
-              Turn rough ideas into clear requirements.
-            </p>
+            <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-300 ease-out group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 group-active:grid-rows-[1fr] group-active:opacity-100">
+              <p className="overflow-hidden pt-1 text-xs leading-relaxed text-[#5B6472] dark:text-slate-400">
+                Turn rough ideas into clear requirements.
+              </p>
+            </div>
           </div>
         </Link>
       </section>

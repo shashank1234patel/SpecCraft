@@ -214,6 +214,88 @@ export function generateSRSDocument(
     });
   }
 
+  // Recommended Technology Stack & Architecture sections
+  const arch = project.architecture;
+  if (arch && arch.recommendations.length > 0) {
+    rawSections.push({
+      title: 'Recommended Technology Stack',
+      content: `${
+        arch.source === 'demo'
+          ? '[Demo Mode Recommendation] '
+          : '[AI-Suggested] '
+      }The technologies below were selected based on the project scope and requirements. These are recommended options—not mandatory constraints—and simpler alternatives are provided for smaller MVPs.`,
+      tables: [
+        {
+          id: makeId('tbl'),
+          caption: 'Technology Stack Recommendations & Rationale',
+          headers: ['Layer', 'Recommended Technology', 'Purpose', 'Why Selected', 'Priority', 'Simpler Alternative'],
+          rows: arch.recommendations.map((rec) => [
+            rec.layer,
+            rec.technology,
+            rec.purpose,
+            rec.whySelected,
+            rec.essential,
+            rec.simplerAlternative || '—',
+          ]),
+        },
+      ],
+      origin: 'ai-suggested',
+    });
+  }
+
+  if (arch?.frontendArchitecture.trim()) {
+    rawSections.push({
+      title: 'Frontend Architecture',
+      content: arch.frontendArchitecture.trim(),
+      tables: [],
+      origin: 'ai-suggested',
+    });
+  }
+
+  if (arch?.backendArchitecture.trim()) {
+    rawSections.push({
+      title: 'Backend Architecture',
+      content: arch.backendArchitecture.trim(),
+      tables: [],
+      origin: 'ai-suggested',
+    });
+  }
+
+  if (arch?.databaseNotes.trim()) {
+    rawSections.push({
+      title: 'Database Requirements',
+      content: `${project.technical.database ? `Recommended Database: ${project.technical.database}\n\n` : ''}${arch.databaseNotes.trim()}`,
+      tables: [],
+      origin: 'ai-suggested',
+    });
+  }
+
+  if (arch?.apiIntegrationsNotes.trim() || project.technical.externalApis.trim()) {
+    rawSections.push({
+      title: 'API and Integration Requirements',
+      content: [
+        project.technical.externalApis ? `Suggested APIs: ${project.technical.externalApis}` : '',
+        arch?.apiIntegrationsNotes || '',
+        project.technical.integrations ? `Integrations: ${project.technical.integrations}` : '',
+      ]
+        .filter((s) => s.trim())
+        .join('\n\n'),
+      tables: [],
+      origin: 'ai-suggested',
+    });
+  }
+
+  if (arch?.systemArchitecture.trim()) {
+    rawSections.push({
+      title: 'System Architecture',
+      content: `${arch.systemArchitecture.trim()}${
+        arch.deploymentSummary.trim() ? `\n\nDeployment & Hosting:\n${arch.deploymentSummary.trim()}` : ''
+      }`,
+      tables: [],
+      origin: 'ai-suggested',
+    });
+  }
+
   // System & Technical Requirements
   const techRows = [
     ['Frontend', project.technical.frontend],
@@ -232,8 +314,8 @@ export function generateSRSDocument(
 
   if (techRows.length > 0) {
     rawSections.push({
-      title: 'System and Technical Requirements',
-      content: 'Baseline hardware, software, network, and technology choices supporting deployment and operations.',
+      title: 'Hardware and Software Requirements',
+      content: 'Baseline hardware, software, network, and platform environment supporting deployment and operations.',
       tables: [
         {
           id: makeId('tbl'),
@@ -242,7 +324,7 @@ export function generateSRSDocument(
           rows: techRows,
         },
       ],
-      origin: 'confirmed',
+      origin: arch ? 'ai-suggested' : 'confirmed',
     });
   }
 
@@ -289,14 +371,27 @@ export function generateSRSDocument(
   const securityNfrs = project.nonFunctionalRequirements.filter((n) =>
     /security|auth|encrypt|access|privacy/i.test(`${n.category} ${n.description}`)
   );
-  if (securityNfrs.length > 0) {
+  const archSecurityItems = arch?.securityRequirements.filter((s) => s.trim()) || [];
+  if (securityNfrs.length > 0 || archSecurityItems.length > 0 || arch?.authenticationRequirements.trim()) {
+    const secParts: string[] = [];
+    if (arch?.authenticationRequirements.trim()) {
+      secParts.push(`Authentication & Authorization:\n${arch.authenticationRequirements.trim()}`);
+    }
+    if (archSecurityItems.length > 0) {
+      secParts.push(`Security Controls:\n${buildBulletList(archSecurityItems)}`);
+    }
+    if (securityNfrs.length > 0) {
+      secParts.push(
+        `Security Quality Requirements:\n${buildBulletList(
+          securityNfrs.map((n) => `${n.id} (${n.metric || 'Baseline'}): ${n.description}`)
+        )}`
+      );
+    }
     rawSections.push({
       title: 'Security Requirements',
-      content: `Security controls specified for ${project.name}:\n\n${buildBulletList(
-        securityNfrs.map((n) => `${n.id} (${n.metric || 'Baseline'}): ${n.description}`)
-      )}`,
+      content: secParts.join('\n\n'),
       tables: [],
-      origin: 'confirmed',
+      origin: arch ? 'ai-suggested' : 'confirmed',
     });
   } else if (includeMissingNotes) {
     rawSections.push({

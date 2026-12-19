@@ -44,7 +44,7 @@ export default function Templates() {
   };
 
   return (
-    <DashboardShell title="Templates" subtitle="Pick a starter blueprint to customize or use immediately.">
+    <DashboardShell title="Templates">
       <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#EBEAE6] bg-white p-1 dark:border-slate-800 dark:bg-[#111827]">
           {categories.map((cat) => (

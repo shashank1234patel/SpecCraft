@@ -11,7 +11,7 @@ const STEPS = [
 
 export default function HelpSupport() {
   return (
-    <DashboardShell title="Help Center" subtitle="Quick guide to creating your SRS document.">
+    <DashboardShell title="Help Center">
       <div className="space-y-4">
         <section className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-800 dark:bg-[#111827]">
           <h2 className="text-sm font-bold text-[#09192F] dark:text-white">How it works</h2>

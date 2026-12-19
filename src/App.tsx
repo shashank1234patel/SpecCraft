@@ -1,6 +1,7 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ToastContainer } from './components/ToastContainer';
-import { AppProvider } from './context/AppContext';
+import { AppProvider, useApp } from './context/AppContext';
 import AIAnalysis from './pages/AIAnalysis';
 import CreateProject from './pages/CreateProject';
 import Dashboard from './pages/Dashboard';
@@ -15,6 +16,15 @@ import Settings from './pages/Settings';
 import Signup from './pages/Signup';
 import Templates from './pages/Templates';
 
+function RequireAuth({ children }: { children: React.ReactElement }) {
+  const { user } = useApp();
+  const location = useLocation();
+  if (!user) {
+    return <Navigate to="/login" state={{ from: `${location.pathname}${location.search}` }} replace />;
+  }
+  return children;
+}
+
 export default function App() {
   return (
     <AppProvider>
@@ -24,15 +34,15 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/projects/new" element={<CreateProject />} />
-          <Route path="/requirements" element={<Requirements />} />
-          <Route path="/ai-assistant" element={<AIAnalysis />} />
-          <Route path="/documents" element={<MyDocuments />} />
-          <Route path="/documents/:id" element={<DocumentPreviewPage />} />
-          <Route path="/templates" element={<Templates />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/help" element={<HelpSupport />} />
+          <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+          <Route path="/projects/new" element={<RequireAuth><CreateProject /></RequireAuth>} />
+          <Route path="/requirements" element={<RequireAuth><Requirements /></RequireAuth>} />
+          <Route path="/ai-assistant" element={<RequireAuth><AIAnalysis /></RequireAuth>} />
+          <Route path="/documents" element={<RequireAuth><MyDocuments /></RequireAuth>} />
+          <Route path="/documents/:id" element={<RequireAuth><DocumentPreviewPage /></RequireAuth>} />
+          <Route path="/templates" element={<RequireAuth><Templates /></RequireAuth>} />
+          <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
+          <Route path="/help" element={<RequireAuth><HelpSupport /></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <ToastContainer />

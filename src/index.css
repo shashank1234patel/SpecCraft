@@ -12,15 +12,15 @@
 }
 
 :root {
-  --sc-bg: #F8FAFC;
+  --sc-bg: #F7F7F5;
   --sc-card: #FFFFFF;
-  --sc-surface: #F1F5F9;
-  --sc-text: #0F172A;
-  --sc-muted: #64748B;
-  --sc-border: #E2E8F0;
-  --sc-primary: #2563EB;
-  --sc-primary-hover: #1E40AF;
-  --sc-ai: #7C3AED;
+  --sc-surface: #F3F2EE;
+  --sc-text: #09192F;
+  --sc-muted: #5B6472;
+  --sc-border: #EBEAE6;
+  --sc-primary: #09192F;
+  --sc-primary-hover: #132C4E;
+  --sc-ai: #F59E0B;
   color-scheme: light;
 }
 
@@ -68,6 +68,95 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes sc-fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sc-progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes sc-soft-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sc-ring-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+  }
+}
+
+.sc-animate-rise {
+  animation: sc-fade-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sc-delay-1 {
+  animation-delay: 80ms;
+}
+
+.sc-delay-2 {
+  animation-delay: 160ms;
+}
+
+.sc-delay-3 {
+  animation-delay: 240ms;
+}
+
+.sc-delay-4 {
+  animation-delay: 320ms;
+}
+
+.sc-delay-5 {
+  animation-delay: 400ms;
+}
+
+.sc-active-ring {
+  animation: sc-ring-pulse 2.4s ease-in-out infinite;
+}
+
+.sc-shimmer-track {
+  position: relative;
+  overflow: hidden;
+}
+
+.sc-shimmer-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: sc-progress-sweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.sc-float-slow {
+  animation: sc-soft-float 4.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -76,6 +165,9 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .sc-shimmer-track::after {
+    display: none;
   }
 }
 

@@ -67,30 +67,28 @@ export default function MyDocuments() {
 
   return (
     <DashboardShell
-      title="My Documents"
-      subtitle="Search, filter, duplicate, edit, and export your saved Software Requirement Specifications."
+      title="Documents"
       actions={
         <Link
           to="/projects/new"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 whitespace-nowrap dark:bg-blue-500 dark:hover:bg-blue-600"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] whitespace-nowrap dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
         >
           <FilePlus2 className="h-3.5 w-3.5" />
           <span>New SRS</span>
         </Link>
       }
     >
-      {/* Toolbar */}
       <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-200/70 p-1 dark:bg-slate-800">
+        <div className="flex flex-wrap items-center gap-1 rounded-full border border-[#EBEAE6] bg-white p-1 shadow-[0_2px_10px_rgba(9,25,47,0.025)] dark:border-slate-800 dark:bg-[#111827]">
           {(['All', 'Draft', 'In Progress', 'Completed'] as const).map((status) => (
             <button
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 statusFilter === status
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-[#09192F] text-white dark:bg-amber-500 dark:text-[#09192F]'
+                  : 'text-[#5B6472] hover:text-[#09192F] dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               {status}
@@ -100,14 +98,14 @@ export default function MyDocuments() {
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 sm:w-56 sm:flex-none">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C93A0]" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search title or author..."
+              placeholder="Search..."
               aria-label="Search saved documents"
-              className="h-9 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="h-9 w-full rounded-full border border-[#EBEAE6] bg-white pr-4 pl-10 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:outline-none dark:border-slate-700 dark:bg-[#111827] dark:text-white"
             />
           </div>
 
@@ -115,22 +113,22 @@ export default function MyDocuments() {
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest' | 'title')}
             aria-label="Sort documents"
-            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="h-9 rounded-full border border-[#EBEAE6] bg-white px-3.5 text-xs font-semibold text-[#09192F] focus:border-[#09192F]/40 focus:outline-none dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200"
           >
-            <option value="newest">Newest updated</option>
-            <option value="oldest">Oldest updated</option>
-            <option value="title">Alphabetical</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="title">A–Z</option>
           </select>
 
-          <div className="flex items-center rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center rounded-full border border-[#EBEAE6] bg-white p-0.5 dark:border-slate-700 dark:bg-[#111827]">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
               aria-label="Grid view"
-              className={`rounded-md p-1.5 ${
+              className={`rounded-full p-1.5 ${
                 viewMode === 'grid'
-                  ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                  ? 'bg-[#F3F2EE] text-[#09192F] dark:bg-slate-800 dark:text-white'
+                  : 'text-[#8C93A0] hover:text-[#09192F] dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               <LayoutGrid className="h-4 w-4" />
@@ -139,10 +137,10 @@ export default function MyDocuments() {
               type="button"
               onClick={() => setViewMode('list')}
               aria-label="List view"
-              className={`rounded-md p-1.5 ${
+              className={`rounded-full p-1.5 ${
                 viewMode === 'list'
-                  ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                  ? 'bg-[#F3F2EE] text-[#09192F] dark:bg-slate-800 dark:text-white'
+                  : 'text-[#8C93A0] hover:text-[#09192F] dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               <List className="h-4 w-4" />
@@ -152,10 +150,10 @@ export default function MyDocuments() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm font-medium text-slate-900 dark:text-white">No documents found</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Try adjusting your search or filter, or generate a new SRS specification.
+        <div className="rounded-3xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-[#111827]">
+          <p className="text-sm font-semibold text-[#09192F] dark:text-white">No documents found</p>
+          <p className="mt-1 text-xs text-[#5B6472] dark:text-slate-400">
+            Adjust your filter or create a new SRS.
           </p>
         </div>
       ) : viewMode === 'grid' ? (
@@ -172,31 +170,31 @@ export default function MyDocuments() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="overflow-x-auto rounded-2xl border border-[#EBEAE6] bg-white shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                <th className="px-5 py-3 font-medium">Project & Document</th>
+              <tr className="border-b border-[#EBEAE6] text-xs font-medium text-[#5B6472] dark:border-slate-800 dark:text-slate-400">
+                <th className="px-5 py-3 font-medium">Project</th>
                 <th className="px-4 py-3 font-medium">Version</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium">Updated</th>
                 <th className="px-5 py-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-[#EBEAE6] dark:divide-slate-800">
               {filtered.map((doc) => (
-                <tr key={doc.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                <tr key={doc.id} className="hover:bg-[#F7F7F5]/70 dark:hover:bg-slate-800/40">
                   <td className="px-5 py-3.5">
-                    <p className="font-semibold text-slate-900 dark:text-white">{doc.projectName}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{doc.author}</p>
+                    <p className="font-semibold text-[#09192F] dark:text-white">{doc.projectName}</p>
+                    <p className="text-xs text-[#5B6472] dark:text-slate-400">{doc.author}</p>
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs text-slate-600 tabular-nums dark:text-slate-300">
+                  <td className="px-4 py-3.5 font-mono text-xs text-[#5B6472] tabular-nums dark:text-slate-300">
                     v{doc.version}
                   </td>
                   <td className="px-4 py-3.5">
                     <StatusText status={doc.status} />
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                  <td className="px-4 py-3.5 text-xs text-[#5B6472] tabular-nums dark:text-slate-400">
                     {formatShortDate(doc.updatedAt)}
                   </td>
                   <td className="px-5 py-3.5">
@@ -204,8 +202,8 @@ export default function MyDocuments() {
                       <button
                         type="button"
                         onClick={() => navigate(`/documents/${doc.id}`)}
-                        title="Open & Edit"
-                        className="rounded-lg p-1.5 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/40"
+                        title="Open"
+                        className="rounded-full p-1.5 text-[#09192F] hover:bg-[#F3F2EE] dark:text-amber-300 dark:hover:bg-slate-800"
                       >
                         <FilePenLine className="h-4 w-4" />
                       </button>
@@ -213,7 +211,7 @@ export default function MyDocuments() {
                         type="button"
                         onClick={() => handleDownload(doc)}
                         title="Download"
-                        className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="rounded-full p-1.5 text-[#5B6472] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-300 dark:hover:bg-slate-800"
                       >
                         <Download className="h-4 w-4" />
                       </button>
@@ -221,7 +219,7 @@ export default function MyDocuments() {
                         type="button"
                         onClick={() => duplicateDocument(doc.id)}
                         title="Duplicate"
-                        className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="rounded-full p-1.5 text-[#5B6472] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-300 dark:hover:bg-slate-800"
                       >
                         <Copy className="h-4 w-4" />
                       </button>
@@ -229,7 +227,7 @@ export default function MyDocuments() {
                         type="button"
                         onClick={() => setDocToDelete(doc)}
                         title="Delete"
-                        className="rounded-lg p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                        className="rounded-full p-1.5 text-[#5B6472] hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -244,8 +242,8 @@ export default function MyDocuments() {
 
       <ConfirmDialog
         open={Boolean(docToDelete)}
-        title="Delete SRS document?"
-        description={`Are you sure you want to delete "${docToDelete?.projectName || ''}"? This cannot be undone.`}
+        title="Delete document?"
+        description={`Remove "${docToDelete?.projectName || ''}" from your workspace.`}
         confirmLabel="Delete"
         onCancel={() => setDocToDelete(null)}
         onConfirm={() => {

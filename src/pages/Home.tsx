@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Check,
   ChevronDown,
   FileDown,
   FileText,
@@ -8,7 +9,7 @@ import {
   ListChecks,
   Sparkles,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Footer } from '../components/Footer';
 import { Navbar } from '../components/Navbar';
@@ -17,353 +18,352 @@ import { useApp } from '../context/AppContext';
 const STEPS = [
   {
     number: '01',
-    title: 'Enter your project details',
-    description: 'Capture purpose, objectives, target users, user roles, and clear in-scope vs. out-of-scope boundaries.',
+    title: 'Enter project details',
+    description: 'Objectives, user roles, and scope.',
+    icon: FolderKanban,
   },
   {
     number: '02',
-    title: 'Add your software requirements',
-    description: 'Organize functional, non-functional, technical, system, and external interface requirements with IDs and priorities.',
+    title: 'Add requirements',
+    description: 'Functional, non-functional, technical, and system requirements.',
+    icon: ListChecks,
   },
   {
     number: '03',
-    title: 'Let AI analyze your information',
-    description: 'Identify missing security or error-handling gaps, vague wording, and follow-up questions before drafting.',
+    title: 'Analyze with AI',
+    description: 'Spot gaps and unclear wording.',
+    icon: Sparkles,
   },
   {
     number: '04',
-    title: 'Generate your SRS document',
-    description: 'Compile a structured IEEE-830 aligned specification with tables, use cases, acceptance criteria, and assumptions labeled.',
+    title: 'Generate SRS',
+    description: 'Build a structured specification document.',
+    icon: FileText,
   },
   {
     number: '05',
-    title: 'Edit and download your document',
-    description: 'Fine-tune every paragraph in Edit or Preview mode, then export clean PDF or Word DOCX files.',
+    title: 'Edit and export',
+    description: 'Download as PDF or DOCX.',
+    icon: FileDown,
+  },
+];
+
+const FEATURES = [
+  {
+    title: 'AI-powered SRS generation',
+    description: 'Generate structured SRS documents with tables and use cases.',
+    icon: FileText,
+    tone: 'mint' as const,
+  },
+  {
+    title: 'Requirement analysis',
+    description: 'Detect missing sections and unclear phrasing before export.',
+    icon: Sparkles,
+    tone: 'amber' as const,
+  },
+  {
+    title: 'Editable preview',
+    description: 'Edit, reorder sections, undo/redo, and auto-save locally.',
+    icon: ListChecks,
+    tone: 'neutral' as const,
+  },
+  {
+    title: 'PDF and DOCX export',
+    description: 'Download formatted PDF and editable Word documents.',
+    icon: FileDown,
+    tone: 'mint' as const,
+  },
+  {
+    title: 'Project management',
+    description: 'Save drafts, duplicate revisions, and filter by status.',
+    icon: FolderKanban,
+    tone: 'neutral' as const,
+  },
+  {
+    title: 'Ready-made templates',
+    description: 'Start from 9 editable templates and customize every section.',
+    icon: Layers,
+    tone: 'amber' as const,
   },
 ];
 
 const FAQS = [
   {
-    q: 'Are generated SRS documents editable after creation?',
-    a: 'Yes. You can rewrite any paragraph, add or remove sections, reorder chapters, add custom tables, undo or redo edits, and save revisions locally in your browser.',
+    q: 'Are generated SRS documents editable?',
+    a: 'Yes. Edit text, add or reorder sections, insert tables, and undo or redo changes.',
   },
   {
-    q: 'Which export formats does SpecCraft support?',
-    a: 'You can export any saved specification as a formatted multi-page PDF document or an editable Microsoft Word DOCX file with cover page, styled tables, headers, and page numbers.',
+    q: 'Which export formats are supported?',
+    a: 'PDF and Microsoft Word (.docx).',
   },
   {
-    q: 'How does SpecCraft AI distinguish live AI from offline templates?',
-    a: 'SpecCraft runs Gemini AI strictly through a server-side API route when configured. If no key is active or you choose offline mode, the interface clearly labels results as Offline Template Mode.',
+    q: 'Where are projects saved?',
+    a: 'Locally in your browser.',
   },
   {
-    q: 'Where are my projects and requirements saved?',
-    a: 'This frontend-first workspace stores your drafts, edits, theme preferences, and demo account session locally in your browser via LocalStorage so your work persists across refreshes.',
-  },
-  {
-    q: 'Can students and teams start from existing domain templates?',
-    a: 'Yes. Nine editable starter templates are included — covering College, Hospital, E-commerce, Banking, Library, Job Portal, Food Delivery, Attendance, and Learning Management systems.',
+    q: 'Are templates included?',
+    a: 'Yes, 9 editable templates covering common software domains.',
   },
 ];
 
 export default function Home() {
   const { user } = useApp();
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const [aboutImgFailed, setAboutImgFailed] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [activeStep, setActiveStep] = useState<number>(1);
+  const [paused, setPaused] = useState<boolean>(false);
+
+  // Subtle interactive step cycling matching the animated document workflow theme
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % STEPS.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [paused]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100">
+    <div className="min-h-screen bg-[#F7F7F5] text-[#09192F] dark:bg-[#0B1120] dark:text-slate-100">
       <Navbar />
 
-      <main>
-        {/* Hero */}
-        <section className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-            <div className="grid grid-cols-1 items-stretch gap-12 lg:grid-cols-12">
-              <div className="flex flex-col justify-center lg:col-span-6">
-                <p className="text-xs font-semibold tracking-wide text-blue-600 dark:text-blue-400">
-                  SpecCraft · Software Requirement Specification Studio
-                </p>
-                <h1 className="mt-4 text-[clamp(2.15rem,4vw,3.35rem)] font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-white">
-                  Transform Your Ideas Into Professional SRS Documents.
-                </h1>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-400">
-                  Create structured, detailed and professional Software Requirement Specification documents using AI in minutes. Turn rough project notes into editable specs and export ready-to-share PDF and DOCX files.
-                </p>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+        {/* Hero — asymmetric 2-column split matching reference placement with SpecCraft colors & exact text */}
+        <section className="sc-animate-rise relative overflow-hidden rounded-[28px] border border-[#EBEAE6] bg-white px-7 py-14 shadow-[0_6px_30px_rgba(9,25,47,0.04)] sm:px-12 lg:px-16 lg:py-20 dark:border-slate-800 dark:bg-[#111827]">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
+            {/* Left column: left-aligned two-tone bold headline + pill CTAs */}
+            <div className="relative z-10 text-left lg:col-span-7">
+              <h1 className="sc-animate-rise sc-delay-1 text-[clamp(2.4rem,4.8vw,3.9rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#09192F] dark:text-white">
+                Transform Your Ideas Into{' '}
+                <span className="text-[#F59E0B] dark:text-amber-400">
+                  Professional SRS Documents.
+                </span>
+              </h1>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link
-                    to={user ? '/projects/new' : '/dashboard'}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap dark:bg-blue-500 dark:hover:bg-blue-600"
-                  >
-                    <span>Generate Your First SRS</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <a
-                    href="#features"
-                    className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                  >
-                    Explore Features
-                  </a>
-                </div>
-
-                <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-6 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <span>16-section IEEE-830 structure</span>
-                  <span aria-hidden="true">·</span>
-                  <span>9 editable templates</span>
-                  <span aria-hidden="true">·</span>
-                  <span>PDF & DOCX export</span>
-                </div>
+              <div className="sc-animate-rise sc-delay-2 mt-9 flex flex-wrap items-center gap-3">
+                <Link
+                  to={user ? '/projects/new' : '/login'}
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#09192F] px-6 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(9,25,47,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#132C4E] whitespace-nowrap dark:bg-blue-500 dark:hover:bg-blue-600"
+                >
+                  <span>Generate Your First SRS</span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Link>
+                <a
+                  href="#features"
+                  className="inline-flex items-center rounded-full border border-[#E4E3DD] bg-white px-6 py-3 text-sm font-semibold text-[#09192F] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4D2C8] hover:bg-[#F7F7F5] whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                >
+                  Explore Features
+                </a>
               </div>
+            </div>
 
-              <div className="lg:col-span-6">
-                <div className="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
-                  {!heroImgFailed ? (
-                    <img
-                      src="/src/assets/images/hero_speccraft_workspace_1797681028112.jpg"
-                      alt="Clean software architecture desk showing structured SRS wireframes and document layout"
-                      referrerPolicy="no-referrer"
-                      onError={() => setHeroImgFailed(true)}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full flex-col justify-between p-8">
-                      <div className="flex items-center gap-2 text-xs font-medium text-blue-700 dark:text-blue-400">
-                        <FileText className="h-4 w-4" />
-                        <span>SRS Preview · Version 1.0</span>
-                      </div>
-                      <div className="space-y-3">
-                        <div className="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
-                        <div className="h-3 w-full rounded bg-slate-200/80 dark:bg-slate-800/80" />
-                        <div className="h-3 w-5/6 rounded bg-slate-200/80 dark:bg-slate-800/80" />
-                      </div>
-                    </div>
-                  )}
-                </div>
+            {/* Right column: editorial 3D illustration of ideas, blueprints, checklists, and SRS documents */}
+            <div className="sc-animate-rise sc-delay-2 relative flex items-center justify-center lg:col-span-5 lg:justify-end">
+              <div className="sc-float-slow relative w-full max-w-[400px] lg:max-w-[460px]">
+                <img
+                  src="/src/assets/images/hero_srs_documents_1797685995937.jpg"
+                  alt="Software ideas transforming into structured SRS documents and checklists"
+                  className="h-auto w-full rounded-3xl object-contain mix-blend-multiply select-none dark:mix-blend-normal dark:rounded-3xl dark:shadow-xl"
+                />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Features — asymmetric bento grid */}
-        <section id="features" className="mx-auto max-w-6xl px-6 py-20">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Everything required to move from idea to signed specification
+        {/* How it works — clean left-aligned header + horizontal stepper + active detail card */}
+        <section
+          id="how-it-works"
+          className="sc-animate-rise sc-delay-2 mt-12"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4 px-1">
+            <h2 className="text-2xl font-bold tracking-tight text-[#09192F] sm:text-3xl dark:text-white">
+              How it works
             </h2>
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-400">
-              Built for students, software engineers, project managers, startup founders, and business analysts who need structured documentation without blank-page friction.
-            </p>
+            <Link
+              to="/templates"
+              className="rounded-full border border-[#E4E3DD] bg-white px-4 py-2 text-xs font-semibold text-[#09192F] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F2F2EE] whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              Browse templates
+            </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            <article className="rounded-xl border border-slate-200 bg-white p-6 md:col-span-2 dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
-                <FileText className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
-                01. AI-powered SRS generation
-              </h3>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Collect objectives, user roles, scope boundaries, and requirements once, then compile a consistent 16-section Software Requirement Specification with unique IDs, tables, use cases, and explicit assumption markers.
-              </p>
-            </article>
-
-            <article className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400">
-                <Sparkles className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
-                02. Smart requirement analysis
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Detect missing security controls, vague phrasing, and incomplete acceptance criteria before engineering handoff.
-              </p>
-            </article>
-
-            <article className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                <ListChecks className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
-                03. Editable document preview
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Switch between Edit and Preview modes, reorder sections, insert tables, undo or redo changes, and auto-save locally.
-              </p>
-            </article>
-
-            <article className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                <FileDown className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
-                04. PDF and DOCX export
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Download properly formatted PDF reports and editable Word documents featuring cover pages, structured tables, and page numbers.
-              </p>
-            </article>
-
-            <article className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                <FolderKanban className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
-                05. Project management & templates
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Save drafts, duplicate revisions, filter by completion status, or jumpstart any project from nine customizable SRS templates.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        {/* How It Works */}
-        <section id="how-it-works" className="border-y border-slate-200 bg-white py-20 dark:border-slate-800 dark:bg-slate-950">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div className="max-w-xl">
-                <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  How SpecCraft works
-                </h2>
-                <p className="mt-3 text-base text-slate-600 dark:text-slate-400">
-                  Five clear steps from a rough idea to a reviewed, downloadable Software Requirement Specification.
-                </p>
-              </div>
-              <Link
-                to="/templates"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 whitespace-nowrap dark:text-blue-400"
-              >
-                <Layers className="h-4 w-4" />
-                <span>Browse starter templates</span>
-              </Link>
-            </div>
-
-            <div className="mt-10 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-              {STEPS.map((step) => (
-                <div key={step.number} className="grid grid-cols-1 gap-3 py-6 md:grid-cols-12 md:items-center">
-                  <span className="font-mono text-sm font-semibold text-blue-600 tabular-nums md:col-span-1 dark:text-blue-400">
-                    {step.number}
-                  </span>
-                  <h3 className="text-base font-semibold text-slate-900 md:col-span-4 dark:text-white">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-slate-600 md:col-span-7 dark:text-slate-400">
-                    {step.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Why Choose SpecCraft & About */}
-        <section id="about" className="mx-auto max-w-6xl px-6 py-20">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 aspect-[4/3] dark:border-slate-800 dark:bg-slate-900">
-                {!aboutImgFailed ? (
-                  <img
-                    src="/src/assets/images/about_architecture_desk_1797681027734.jpg"
-                    alt="Software architect specification notebook with system flow sketches and mechanical pencil"
-                    referrerPolicy="no-referrer"
-                    onError={() => setAboutImgFailed(true)}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center p-8 text-sm text-slate-500">
-                    Structured architecture specification workspace
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Why choose SpecCraft for technical specifications
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-                Most software projects stall because requirements live across scattered messages, slide decks, and partial notes. SpecCraft keeps your assumptions separate from confirmed commitments so students, developers, and stakeholders review the exact same baseline.
-              </p>
-
-              <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Consistent requirement IDs</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    Every functional, non-functional, and use-case entry receives sequential numbering for effortless QA and sprint traceability.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">No empty mystery sections</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    Missing inputs are flagged transparently rather than buried under filler text, making final review straightforward.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Honest AI assistance</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    SpecCraft AI suggestions are clearly tagged and editable, keeping final ownership with your engineering team.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Ready for submissions & reviews</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    Export clean print-ready PDFs for academic grading or editable DOCX documents for stakeholder redlines.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="border-t border-slate-200 bg-white py-20 dark:border-slate-800 dark:bg-slate-950">
-          <div className="mx-auto max-w-3xl px-6">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Frequently asked questions
-            </h2>
-            <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-              {FAQS.map((item, idx) => {
-                const isOpen = openFaq === idx;
+          <div className="overflow-x-auto pb-2">
+            <div className="flex min-w-[720px] items-stretch divide-x divide-[#EFEEE9] rounded-full border border-[#EBEAE6] bg-white p-2 shadow-[0_4px_20px_rgba(9,25,47,0.035)] dark:divide-slate-800 dark:border-slate-800 dark:bg-[#111827]">
+              {STEPS.map((step, idx) => {
+                const Icon = step.icon;
+                const isDone = idx < activeStep;
+                const isActive = idx === activeStep;
                 return (
-                  <div key={item.q}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-semibold text-slate-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
+                  <button
+                    key={step.number}
+                    type="button"
+                    onClick={() => setActiveStep(idx)}
+                    className={`flex flex-1 items-center gap-3 rounded-full px-4 py-2.5 text-left transition-all duration-200 ${
+                      isActive
+                        ? 'bg-[#FFF9EE] dark:bg-amber-950/30'
+                        : 'hover:bg-[#FAF9F6] dark:hover:bg-slate-800/50'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                        isActive
+                          ? 'sc-active-ring bg-[#F59E0B] text-white'
+                          : isDone
+                          ? 'bg-[#FFF1D6] text-[#D97706] dark:bg-amber-900/40 dark:text-amber-300'
+                          : 'bg-[#F3F2EE] text-[#6B7280] dark:bg-slate-800 dark:text-slate-400'
+                      }`}
                     >
-                      <span>{item.q}</span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <p className="pb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{item.a}</p>
-                    )}
-                  </div>
+                      {isDone ? <Check className="h-4 w-4 stroke-[2.5]" /> : <Icon className="h-4 w-4" />}
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block font-mono text-[11px] font-medium text-[#8B929E] tabular-nums">
+                        {step.number}
+                      </span>
+                      <span className="block truncate text-xs font-semibold text-[#09192F] dark:text-white">
+                        {step.title}
+                      </span>
+                    </div>
+                  </button>
                 );
               })}
             </div>
+          </div>
 
-            <div className="mt-14 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
-                Ready to write your next specification?
-              </h3>
-              <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600 dark:text-slate-400">
-                Start from scratch with our guided wizard or customize one of nine ready-made software templates.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
-                >
-                  <span>Open Workspace</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+          <div className="mt-4 rounded-3xl border border-[#EBEAE6] bg-white p-5 shadow-[0_4px_24px_rgba(9,25,47,0.03)] sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
+            <div className="rounded-2xl border border-dashed border-[#F7CE8A] bg-[#FFF8EB] p-5 transition-all duration-300 dark:border-amber-700/60 dark:bg-amber-950/20">
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F59E0B] text-white shadow-sm">
+                  {(() => {
+                    const ActiveIcon = STEPS[activeStep].icon;
+                    return <ActiveIcon className="h-4 w-4" />;
+                  })()}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-semibold text-[#09192F] dark:text-white">
+                    {STEPS[activeStep].title}
+                  </h3>
+                  <p className="mt-0.5 text-sm text-[#5A6270] dark:text-slate-300">
+                    {STEPS[activeStep].description}
+                  </p>
+                </div>
+                <span className="font-mono text-xs font-semibold text-[#B45309] tabular-nums dark:text-amber-300">
+                  {STEPS[activeStep].number}
+                </span>
+              </div>
+
+              <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#F3E5C8] dark:bg-slate-800">
+                <div
+                  className="sc-shimmer-track h-full rounded-full bg-[#09192F] transition-all duration-500 ease-out dark:bg-blue-400"
+                  style={{ width: `${((activeStep + 1) / STEPS.length) * 100}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Features — balanced spacious multi-column grid inside clean white sheet */}
+        <section id="features" className="sc-animate-rise sc-delay-3 mt-12">
+          <div className="rounded-[28px] border border-[#EBEAE6] bg-white p-7 shadow-[0_6px_30px_rgba(9,25,47,0.035)] sm:p-10 dark:border-slate-800 dark:bg-[#111827]">
+            <h2 className="text-2xl font-bold tracking-tight text-[#09192F] sm:text-3xl dark:text-white">
+              Features
+            </h2>
+
+            <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {FEATURES.map((feat, idx) => {
+                const Icon = feat.icon;
+                const innerStyles =
+                  feat.tone === 'mint'
+                    ? 'border-[#D4ECD9] bg-[#F2FBF4] dark:border-emerald-900/50 dark:bg-emerald-950/20'
+                    : feat.tone === 'amber'
+                    ? 'border-[#F7DCAA] bg-[#FFF8EB] dark:border-amber-900/50 dark:bg-amber-950/20'
+                    : 'border-[#EAE9E4] bg-[#F8F8F6] dark:border-slate-700/80 dark:bg-slate-800/40';
+                const iconWellStyles =
+                  feat.tone === 'mint'
+                    ? 'bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-900/40 dark:text-emerald-300'
+                    : feat.tone === 'amber'
+                    ? 'bg-[#FCECCE] text-[#C26A08] dark:bg-amber-900/40 dark:text-amber-300'
+                    : 'bg-[#F0EFEA] text-[#09192F] dark:bg-slate-800 dark:text-slate-200';
+
+                return (
+                  <article
+                    key={feat.title}
+                    className="sc-animate-rise group flex flex-col justify-between rounded-2xl border border-[#ECEBE6] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9D7CF] hover:shadow-[0_6px_20px_rgba(9,25,47,0.05)] dark:border-slate-800 dark:bg-[#161E2E] dark:hover:border-slate-700"
+                    style={{ animationDelay: `${100 + idx * 50}ms` }}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 ${iconWellStyles}`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <h3 className="text-sm font-semibold text-[#09192F] dark:text-white">
+                        {feat.title}
+                      </h3>
+                    </div>
+
+                    <div className={`mt-4 rounded-xl border px-4 py-3 transition-colors duration-200 ${innerStyles}`}>
+                      <p className="text-xs leading-relaxed text-[#3F4856] sm:text-sm dark:text-slate-300">
+                        {feat.description}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ — asymmetric 2-column split matching Hero editorial balance */}
+        <section id="about" className="sc-animate-rise sc-delay-4 mt-12">
+          <div className="rounded-[28px] border border-[#EBEAE6] bg-white p-7 shadow-[0_6px_30px_rgba(9,25,47,0.035)] sm:p-10 dark:border-slate-800 dark:bg-[#111827]">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <h2 className="text-2xl font-bold tracking-tight text-[#09192F] sm:text-3xl dark:text-white">
+                  FAQ
+                </h2>
+              </div>
+
+              <div className="space-y-3 lg:col-span-8">
+                {FAQS.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div
+                      key={item.q}
+                      className={`rounded-2xl border transition-colors duration-200 ${
+                        isOpen
+                          ? 'border-[#F7DCAA] bg-[#FFFDF8] dark:border-amber-900/50 dark:bg-amber-950/15'
+                          : 'border-[#ECEBE6] bg-white hover:border-[#D9D7CF] dark:border-slate-800 dark:bg-[#161E2E]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[#09192F] transition-colors dark:text-white"
+                      >
+                        <span>{item.q}</span>
+                        <span
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
+                            isOpen
+                              ? 'bg-[#F59E0B] text-white'
+                              : 'bg-[#F3F2EE] text-[#5A6270] dark:bg-slate-800 dark:text-slate-300'
+                          }`}
+                        >
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-200 ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <div className="sc-animate-rise px-5 pb-4 text-sm leading-relaxed text-[#5A6270] dark:text-slate-300">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

@@ -1,12 +1,14 @@
 import { Eye, EyeOff } from 'lucide-react';
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 
 export default function Signup() {
   const { signupDemo } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from || '/dashboard';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [organization, setOrganization] = useState('');
@@ -18,7 +20,7 @@ export default function Signup() {
     e.preventDefault();
     setError('');
     if (name.trim().length < 2) {
-      setError('Please enter your full name.');
+      setError('Please enter your name.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -26,32 +28,28 @@ export default function Signup() {
       return;
     }
     if (password.trim().length < 6) {
-      setError('Please choose a password of at least 6 characters.');
+      setError('Password must be at least 6 characters.');
       return;
     }
     signupDemo({ name, email, organization });
-    navigate('/dashboard');
+    navigate(from, { replace: true });
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120]">
+    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0B1120]">
       <Navbar />
-      <main className="mx-auto flex max-w-md flex-col justify-center px-6 py-16">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Create your SpecCraft workspace
+      <main className="mx-auto flex max-w-md flex-col justify-center px-6 py-14">
+        <div className="sc-animate-rise rounded-3xl border border-[#EBEAE6] bg-white p-8 shadow-[0_8px_30px_rgba(9,25,47,0.04)] dark:border-slate-800 dark:bg-[#111827]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#09192F] dark:text-white">
+            Create account
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Start drafting structured Software Requirement Specifications.
-          </p>
-
-          <p className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs leading-relaxed text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
-            Frontend demo registration: your profile and documents are saved locally in this browser. Passwords are not transmitted or stored.
+          <p className="mt-1.5 text-sm text-[#5B6472] dark:text-slate-400">
+            Demo account saved locally in this browser.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             <div>
-              <label htmlFor="signup-name" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="signup-name" className="block text-xs font-semibold text-[#09192F] dark:text-slate-300">
                 Full name
               </label>
               <input
@@ -60,27 +58,27 @@ export default function Signup() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Jordan Taylor"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
 
             <div>
-              <label htmlFor="signup-org" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Organization or University (optional)
+              <label htmlFor="signup-org" className="block text-xs font-semibold text-[#09192F] dark:text-slate-300">
+                Organization <span className="font-normal text-[#8C93A0]">(optional)</span>
               </label>
               <input
                 id="signup-org"
                 type="text"
                 value={organization}
                 onChange={(e) => setOrganization(e.target.value)}
-                placeholder="Computer Science Dept."
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                placeholder="University or team"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
 
             <div>
-              <label htmlFor="signup-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Email address
+              <label htmlFor="signup-email" className="block text-xs font-semibold text-[#09192F] dark:text-slate-300">
+                Email
               </label>
               <input
                 id="signup-email"
@@ -88,12 +86,12 @@ export default function Signup() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
 
             <div>
-              <label htmlFor="signup-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="signup-password" className="block text-xs font-semibold text-[#09192F] dark:text-slate-300">
                 Password
               </label>
               <div className="relative mt-1.5">
@@ -102,14 +100,14 @@ export default function Signup() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white pr-10 pl-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  placeholder="6+ characters"
+                  className="h-11 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] pr-10 pl-3.5 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#8C93A0] hover:text-[#09192F] dark:hover:text-slate-200"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -120,16 +118,16 @@ export default function Signup() {
 
             <button
               type="submit"
-              className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+              className="w-full rounded-full bg-[#09192F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
             >
-              Create Demo Account
+              Create Account
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-slate-600 dark:text-slate-400">
-            Already registered?{' '}
-            <Link to="/login" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">
-              Sign in
+          <p className="mt-6 text-center text-xs text-[#5B6472] dark:text-slate-400">
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-[#09192F] hover:underline dark:text-amber-300">
+              Log in
             </Link>
           </p>
         </div>

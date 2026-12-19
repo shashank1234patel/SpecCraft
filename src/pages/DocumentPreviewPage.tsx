@@ -27,14 +27,7 @@ import { formatDateTime, makeId } from '../utils/formatDate';
 export default function DocumentPreviewPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const {
-    documents,
-    projects,
-    settings,
-    saveDocument,
-    recordExport,
-    pushToast,
-  } = useApp();
+  const { documents, projects, settings, saveDocument, recordExport, pushToast } = useApp();
 
   const sourceDoc = documents.find((d) => d.id === id) || null;
   const linkedProject = sourceDoc ? projects.find((p) => p.id === sourceDoc.projectId) || null : null;
@@ -63,7 +56,6 @@ export default function DocumentPreviewPage() {
     }
   }, [sourceDoc?.id]);
 
-  // Auto-save locally when enabled
   useEffect(() => {
     if (!doc || !settings.autoSaveEnabled) return;
     const timer = window.setTimeout(() => {
@@ -75,14 +67,14 @@ export default function DocumentPreviewPage() {
 
   if (!doc) {
     return (
-      <DashboardShell title="Document not found" subtitle="The requested SRS specification could not be loaded.">
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-600 dark:text-slate-400">Return to My Documents to select a saved file.</p>
+      <DashboardShell title="Document not found">
+        <div className="rounded-3xl border border-dashed border-[#D7D5CE] bg-white p-12 text-center dark:border-slate-700 dark:bg-[#111827]">
+          <p className="text-sm text-[#5B6472] dark:text-slate-400">Select a saved document from your library.</p>
           <Link
             to="/documents"
-            className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+            className="mt-4 inline-flex rounded-full bg-[#09192F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
           >
-            Go to My Documents
+            Go to Documents
           </Link>
         </div>
       </DashboardShell>
@@ -115,8 +107,7 @@ export default function DocumentPreviewPage() {
     let counter = 1;
     return sections.map((sec) => {
       if (sec.title === 'Table of Contents') return { ...sec, number: '0' };
-      const num = String(counter++);
-      return { ...sec, number: num };
+      return { ...sec, number: String(counter++) };
     });
   };
 
@@ -133,8 +124,8 @@ export default function DocumentPreviewPage() {
     const newSec: SRSSection = {
       id: makeId('sec'),
       number: String(doc.sections.length + 1),
-      title: 'Custom Section',
-      content: 'Enter section content here.',
+      title: 'New Section',
+      content: 'Write content here.',
       tables: [],
       origin: 'confirmed',
     };
@@ -155,10 +146,10 @@ export default function DocumentPreviewPage() {
   };
 
   const removeSection = (sectionId: string) => {
-    commitChange((curr) => {
-      const next = renumberSections(curr.sections.filter((s) => s.id !== sectionId));
-      return { ...curr, sections: next };
-    });
+    commitChange((curr) => ({
+      ...curr,
+      sections: renumberSections(curr.sections.filter((s) => s.id !== sectionId)),
+    }));
     const remaining = doc.sections.filter((s) => s.id !== sectionId);
     setSelectedSectionId(remaining[0]?.id || '');
     setSectionToDelete(null);
@@ -175,11 +166,11 @@ export default function DocumentPreviewPage() {
                 ...s.tables,
                 {
                   id: makeId('tbl'),
-                  caption: 'Custom Specification Table',
-                  headers: ['Item', 'Specification', 'Notes'],
+                  caption: 'New Table',
+                  headers: ['Item', 'Detail', 'Notes'],
                   rows: [
-                    ['Example 1', 'Enter detail', 'Confirmed'],
-                    ['Example 2', 'Enter detail', 'Pending review'],
+                    ['Row 1', 'Enter detail', ''],
+                    ['Row 2', 'Enter detail', ''],
                   ],
                 },
               ],
@@ -232,16 +223,12 @@ export default function DocumentPreviewPage() {
         ),
       }));
       setAiInstruction('');
-      pushToast({
-        type: 'success',
-        title: `Refined "${activeSection.title}"`,
-        description: res.source === 'live' ? 'Updated via Gemini AI' : 'Updated via Offline Template Mode',
-      });
+      pushToast({ type: 'success', title: `Updated "${activeSection.title}"` });
     } catch (err) {
       pushToast({
         type: 'error',
-        title: 'AI regeneration failed',
-        description: err instanceof Error ? err.message : 'Unable to regenerate section.',
+        title: 'AI update failed',
+        description: err instanceof Error ? err.message : 'Try again.',
       });
     } finally {
       setAiBusy(false);
@@ -254,11 +241,7 @@ export default function DocumentPreviewPage() {
       exportDocumentToPDF(doc);
       recordExport(doc, 'pdf');
     } catch (err) {
-      pushToast({
-        type: 'error',
-        title: 'PDF export failed',
-        description: err instanceof Error ? err.message : 'Try again.',
-      });
+      pushToast({ type: 'error', title: 'PDF export failed', description: err instanceof Error ? err.message : '' });
     } finally {
       setExporting(null);
     }
@@ -270,11 +253,7 @@ export default function DocumentPreviewPage() {
       await exportDocumentToDOCX(doc);
       recordExport(doc, 'docx');
     } catch (err) {
-      pushToast({
-        type: 'error',
-        title: 'DOCX export failed',
-        description: err instanceof Error ? err.message : 'Try again.',
-      });
+      pushToast({ type: 'error', title: 'DOCX export failed', description: err instanceof Error ? err.message : '' });
     } finally {
       setExporting(null);
     }
@@ -283,23 +262,23 @@ export default function DocumentPreviewPage() {
   const handleManualSave = () => {
     saveDocument(doc, true);
     setLastSaved(new Date().toISOString());
-    pushToast({ type: 'success', title: 'Document saved' });
+    pushToast({ type: 'success', title: 'Saved' });
   };
 
   return (
     <DashboardShell
       title={doc.projectName}
-      subtitle={`Version ${doc.version} · Last saved ${formatDateTime(lastSaved)}`}
+      subtitle={`v${doc.version} · Saved ${formatDateTime(lastSaved)}`}
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-lg bg-slate-200/70 p-0.5 dark:bg-slate-800">
+          <div className="flex items-center rounded-full border border-[#EBEAE6] bg-white p-0.5 dark:border-slate-700 dark:bg-[#111827]">
             <button
               type="button"
               onClick={() => setMode('edit')}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium ${
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold ${
                 mode === 'edit'
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-[#09192F] text-white dark:bg-amber-500 dark:text-[#09192F]'
+                  : 'text-[#5B6472] dark:text-slate-400'
               }`}
             >
               <FilePenLine className="h-3.5 w-3.5" />
@@ -308,10 +287,10 @@ export default function DocumentPreviewPage() {
             <button
               type="button"
               onClick={() => setMode('preview')}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium ${
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold ${
                 mode === 'preview'
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-[#09192F] text-white dark:bg-amber-500 dark:text-[#09192F]'
+                  : 'text-[#5B6472] dark:text-slate-400'
               }`}
             >
               <Eye className="h-3.5 w-3.5" />
@@ -325,7 +304,7 @@ export default function DocumentPreviewPage() {
             onClick={handleUndo}
             title="Undo"
             aria-label="Undo"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#EBEAE6] bg-white text-[#09192F] disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </button>
@@ -335,7 +314,7 @@ export default function DocumentPreviewPage() {
             onClick={handleRedo}
             title="Redo"
             aria-label="Redo"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#EBEAE6] bg-white text-[#09192F] disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </button>
@@ -343,7 +322,7 @@ export default function DocumentPreviewPage() {
           <button
             type="button"
             onClick={handleManualSave}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <Save className="h-3.5 w-3.5" />
             <span>Save</span>
@@ -353,51 +332,51 @@ export default function DocumentPreviewPage() {
             type="button"
             disabled={exporting !== null}
             onClick={handleExportPDF}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 whitespace-nowrap dark:bg-blue-500 dark:hover:bg-blue-600"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#09192F] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#132C4E] whitespace-nowrap dark:bg-amber-500 dark:text-[#09192F]"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>{exporting === 'pdf' ? 'Exporting...' : 'PDF'}</span>
+            <span>{exporting === 'pdf' ? '...' : 'PDF'}</span>
           </button>
           <button
             type="button"
             disabled={exporting !== null}
             onClick={handleExportDOCX}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>{exporting === 'docx' ? 'Exporting...' : 'DOCX'}</span>
+            <span>{exporting === 'docx' ? '...' : 'DOCX'}</span>
           </button>
         </div>
       }
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* LEFT: Section List */}
+        {/* LEFT: Sections */}
         <aside className="no-print lg:col-span-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-3 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
             <div className="mb-2 flex items-center justify-between px-2">
-              <h2 className="text-xs font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-xs font-bold text-[#09192F] dark:text-white">
                 Sections ({doc.sections.length})
               </h2>
               <button
                 type="button"
                 onClick={addNewSection}
-                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#B45309] hover:underline dark:text-amber-400"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add</span>
               </button>
             </div>
 
-            <nav className="max-h-[580px] space-y-1 overflow-y-auto">
+            <nav className="max-h-[560px] space-y-0.5 overflow-y-auto">
               {doc.sections.map((sec, idx) => {
                 const isSelected = activeSection?.id === sec.id;
                 return (
                   <div
                     key={sec.id}
-                    className={`group flex items-center justify-between gap-1 rounded-lg px-2 py-1.5 text-xs transition-colors ${
+                    className={`group flex items-center justify-between gap-1 rounded-xl px-2.5 py-1.5 text-xs transition-colors ${
                       isSelected
-                        ? 'bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
-                        : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                        ? 'bg-[#FFF8EB] font-semibold text-[#09192F] ring-1 ring-[#F7CE8A] dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-800/60'
+                        : 'text-[#5B6472] hover:bg-[#F7F7F5] dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
                   >
                     <button
@@ -410,18 +389,18 @@ export default function DocumentPreviewPage() {
                       className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
                     >
                       {sec.number !== '0' && (
-                        <span className="font-mono text-[11px] opacity-70 tabular-nums">{sec.number}.</span>
+                        <span className="font-mono text-[11px] opacity-60 tabular-nums">{sec.number}.</span>
                       )}
                       <span className="truncate">{sec.title}</span>
                     </button>
 
-                    <div className="flex shrink-0 items-center opacity-70 group-hover:opacity-100">
+                    <div className="flex shrink-0 items-center opacity-60 group-hover:opacity-100">
                       <button
                         type="button"
                         disabled={idx === 0}
                         onClick={() => moveSection(idx, -1)}
-                        aria-label="Move section up"
-                        className="p-0.5 hover:text-slate-900 disabled:opacity-30 dark:hover:text-white"
+                        aria-label="Move up"
+                        className="p-0.5 hover:text-[#09192F] disabled:opacity-30 dark:hover:text-white"
                       >
                         <ArrowUp className="h-3 w-3" />
                       </button>
@@ -429,8 +408,8 @@ export default function DocumentPreviewPage() {
                         type="button"
                         disabled={idx === doc.sections.length - 1}
                         onClick={() => moveSection(idx, 1)}
-                        aria-label="Move section down"
-                        className="p-0.5 hover:text-slate-900 disabled:opacity-30 dark:hover:text-white"
+                        aria-label="Move down"
+                        className="p-0.5 hover:text-[#09192F] disabled:opacity-30 dark:hover:text-white"
                       >
                         <ArrowDown className="h-3 w-3" />
                       </button>
@@ -442,70 +421,54 @@ export default function DocumentPreviewPage() {
           </div>
         </aside>
 
-        {/* CENTER: Document Editor or Full Preview */}
+        {/* CENTER: Editor or Preview */}
         <section className="lg:col-span-6">
           {mode === 'edit' && activeSection ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div className="rounded-3xl border border-[#EBEAE6] bg-white p-6 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <label className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    Section {activeSection.number === '0' ? 'Navigation' : activeSection.number} Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={activeSection.title}
-                    onChange={(e) => updateSectionField(activeSection.id, 'title', e.target.value)}
-                    className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-base font-semibold text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                  />
-                </div>
+                <input
+                  type="text"
+                  value={activeSection.title}
+                  onChange={(e) => updateSectionField(activeSection.id, 'title', e.target.value)}
+                  aria-label="Section heading"
+                  className="h-11 flex-1 rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3.5 text-base font-bold text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
                 <button
                   type="button"
                   onClick={() => setSectionToDelete(activeSection)}
                   title="Delete section"
                   aria-label="Delete section"
-                  className="mt-5 rounded-lg border border-slate-200 p-2.5 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:hover:bg-red-950/40"
+                  className="rounded-full border border-[#EBEAE6] p-2.5 text-[#8C93A0] hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:hover:bg-red-950/40"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-4">
-                <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                  <span>Section Body</span>
-                  <span>
-                    {activeSection.origin === 'ai-suggested'
-                      ? 'AI-Suggested'
-                      : activeSection.origin === 'assumption'
-                      ? 'Assumption / Pending Review'
-                      : 'Confirmed'}
-                  </span>
-                </div>
-                <textarea
-                  rows={12}
-                  value={activeSection.content}
-                  onChange={(e) => updateSectionField(activeSection.id, 'content', e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white p-3.5 text-sm leading-relaxed text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                />
-              </div>
+              <textarea
+                rows={12}
+                value={activeSection.content}
+                onChange={(e) => updateSectionField(activeSection.id, 'content', e.target.value)}
+                aria-label="Section content"
+                className="mt-4 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-4 text-sm leading-relaxed text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              />
 
-              {/* Section Tables */}
-              <div className="mt-6 space-y-5">
+              <div className="mt-5 space-y-4">
                 {activeSection.tables.map((tbl) => (
-                  <div key={tbl.id} className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
-                    <div className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  <div key={tbl.id} className="overflow-x-auto rounded-2xl border border-[#EBEAE6] dark:border-slate-700">
+                    <div className="border-b border-[#EBEAE6] bg-[#F7F7F5] px-3.5 py-2 text-xs font-semibold text-[#09192F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                       {tbl.caption}
                     </div>
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+                        <tr className="border-b border-[#EBEAE6] bg-white dark:border-slate-700 dark:bg-[#111827]">
                           {tbl.headers.map((h) => (
-                            <th key={h} className="px-2.5 py-2 font-semibold text-slate-700 dark:text-slate-300">
+                            <th key={h} className="px-2.5 py-2 font-semibold text-[#5B6472] dark:text-slate-300">
                               {h}
                             </th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[#EBEAE6] dark:divide-slate-800">
                         {tbl.rows.map((row, ri) => (
                           <tr key={ri}>
                             {row.map((cell, ci) => (
@@ -516,7 +479,7 @@ export default function DocumentPreviewPage() {
                                   onChange={(e) =>
                                     updateTableCell(activeSection.id, tbl.id, ri, ci, e.target.value)
                                   }
-                                  className="w-full min-w-[110px] rounded border border-transparent bg-transparent p-1 text-xs text-slate-700 hover:border-slate-200 focus:border-blue-500 focus:bg-white focus:outline-none dark:text-slate-300 dark:hover:border-slate-700 dark:focus:bg-slate-800"
+                                  className="w-full min-w-[100px] rounded-lg border border-transparent bg-transparent p-1.5 text-xs text-[#09192F] hover:border-[#EBEAE6] focus:border-[#09192F]/30 focus:bg-white focus:outline-none dark:text-slate-300 dark:hover:border-slate-700 dark:focus:bg-slate-800"
                                 />
                               </td>
                             ))}
@@ -530,7 +493,7 @@ export default function DocumentPreviewPage() {
                 <button
                   type="button"
                   onClick={() => addTableToSection(activeSection.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#EBEAE6] px-3.5 py-1.5 text-xs font-medium text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   <TableIcon className="h-3.5 w-3.5" />
                   <span>Add Table</span>
@@ -538,50 +501,39 @@ export default function DocumentPreviewPage() {
               </div>
             </div>
           ) : (
-            /* Full Preview Mode */
-            <article className="rounded-xl border border-slate-200 bg-white p-8 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              {/* Cover Header */}
-              <div className="border-b border-slate-200 pb-8 dark:border-slate-700">
-                <p className="text-xs font-semibold tracking-wide text-blue-600 dark:text-blue-400">
+            <article className="rounded-3xl border border-[#EBEAE6] bg-white p-8 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+              <div className="border-b border-[#EBEAE6] pb-6 dark:border-slate-700">
+                <p className="text-xs font-semibold text-[#B45309] dark:text-amber-400">
                   Software Requirement Specification
                 </p>
-                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#09192F] dark:text-white">
                   {doc.projectName}
                 </h2>
-                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                  Version <span className="font-mono">{doc.version}</span>
-                  <span className="mx-1.5">·</span>
-                  <span>Author: {doc.author}</span>
-                  <span className="mx-1.5">·</span>
-                  <span>Completeness: {doc.completenessScore}%</span>
+                <p className="mt-2 text-xs text-[#5B6472] dark:text-slate-400">
+                  v{doc.version} · {doc.author} · {doc.completenessScore}%
                 </p>
               </div>
 
-              <div className="mt-8 space-y-10">
+              <div className="mt-7 space-y-8">
                 {doc.sections.map((sec) => (
                   <section key={sec.id} id={`sec-${sec.id}`}>
-                    <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    <h3 className="font-display text-lg font-bold text-[#09192F] dark:text-white">
                       {sec.number === '0' ? sec.title : `${sec.number}. ${sec.title}`}
                     </h3>
-                    {sec.isEmptyNote && (
-                      <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
-                        Note: Section needs additional project details before final sign-off.
-                      </p>
-                    )}
-                    <div className="mt-3 space-y-2 text-sm leading-relaxed whitespace-pre-wrap text-slate-700 dark:text-slate-300">
+                    <div className="mt-2.5 text-sm leading-relaxed whitespace-pre-wrap text-[#4B5563] dark:text-slate-300">
                       {sec.content}
                     </div>
 
                     {sec.tables.map((tbl) => (
-                      <div key={tbl.id} className="mt-5 overflow-x-auto">
-                        <p className="mb-2 text-xs font-semibold text-blue-700 dark:text-blue-400">{tbl.caption}</p>
-                        <table className="w-full border-collapse border border-slate-200 text-left text-xs dark:border-slate-700">
+                      <div key={tbl.id} className="mt-4 overflow-x-auto">
+                        <p className="mb-1.5 text-xs font-semibold text-[#09192F] dark:text-amber-300">{tbl.caption}</p>
+                        <table className="w-full border-collapse border border-[#EBEAE6] text-left text-xs dark:border-slate-700">
                           <thead>
-                            <tr className="bg-slate-50 dark:bg-slate-800">
+                            <tr className="bg-[#F7F7F5] dark:bg-slate-800">
                               {tbl.headers.map((h) => (
                                 <th
                                   key={h}
-                                  className="border border-slate-200 px-3 py-2 font-semibold text-slate-900 dark:border-slate-700 dark:text-white"
+                                  className="border border-[#EBEAE6] px-3 py-2 font-semibold text-[#09192F] dark:border-slate-700 dark:text-white"
                                 >
                                   {h}
                                 </th>
@@ -594,7 +546,7 @@ export default function DocumentPreviewPage() {
                                 {row.map((cell, ci) => (
                                   <td
                                     key={ci}
-                                    className="border border-slate-200 px-3 py-2 align-top text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                                    className="border border-[#EBEAE6] px-3 py-2 align-top text-[#4B5563] dark:border-slate-700 dark:text-slate-300"
                                   >
                                     {cell}
                                   </td>
@@ -612,23 +564,20 @@ export default function DocumentPreviewPage() {
           )}
         </section>
 
-        {/* RIGHT: AI Refinement & Document Metadata */}
-        <aside className="no-print space-y-5 lg:col-span-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">Document Info</h2>
+        {/* RIGHT: Info & AI */}
+        <aside className="no-print space-y-4 lg:col-span-3">
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+            <h2 className="text-xs font-bold text-[#09192F] dark:text-white">Details</h2>
             <div className="mt-3 space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Status</span>
+                <span className="text-[#5B6472] dark:text-slate-400">Status</span>
                 <StatusText status={doc.status} />
               </div>
               <select
                 value={doc.status}
-                onChange={(e) => {
-                  const status = e.target.value as DocumentStatus;
-                  commitChange((curr) => ({ ...curr, status }));
-                }}
+                onChange={(e) => commitChange((curr) => ({ ...curr, status: e.target.value as DocumentStatus }))}
                 aria-label="Update document status"
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="h-9 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3 text-xs font-semibold text-[#09192F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
                 <option value="Draft">Draft</option>
                 <option value="In Progress">In Progress</option>
@@ -636,67 +585,59 @@ export default function DocumentPreviewPage() {
               </select>
 
               <div>
-                <label className="text-slate-500 dark:text-slate-400">Version</label>
+                <label className="text-[#5B6472] dark:text-slate-400">Version</label>
                 <input
                   type="text"
                   value={doc.version}
                   onChange={(e) => commitChange((curr) => ({ ...curr, version: e.target.value }))}
-                  className="mt-1 h-8 w-full rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="mt-1 h-9 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
-                <span className="text-slate-500 dark:text-slate-400">Readiness</span>
-                <span className="font-mono font-semibold text-slate-900 tabular-nums dark:text-white">
+              <div className="flex items-center justify-between border-t border-[#EBEAE6] pt-2.5 dark:border-slate-800">
+                <span className="text-[#5B6472] dark:text-slate-400">Complete</span>
+                <span className="font-mono font-bold text-[#09192F] tabular-nums dark:text-white">
                   {doc.completenessScore}%
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Auto-save is {settings.autoSaveEnabled ? 'enabled' : 'paused'} (local browser storage).
-              </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-xs font-semibold text-slate-900 dark:text-white">Refine Selected Section</h2>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-              {settings.aiMode === 'live' ? 'Live Gemini AI' : 'Offline Template Mode'}
-            </p>
+          <div className="rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
+            <h2 className="text-xs font-bold text-[#09192F] dark:text-white">AI Rewrite</h2>
             <textarea
               rows={3}
               value={aiInstruction}
               onChange={(e) => setAiInstruction(e.target.value)}
-              placeholder="Optional guidance (e.g., tighten clarity, add acceptance checklist)"
-              className="mt-3 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs focus:border-violet-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              placeholder="e.g., Make it clearer"
+              className="mt-2.5 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] p-2.5 text-xs focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
             <button
               type="button"
               disabled={aiBusy || !activeSection}
               onClick={handleRegenerateSection}
-              className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
+              className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#09192F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] disabled:opacity-50 dark:bg-amber-500 dark:text-[#09192F]"
             >
               {aiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-              <span>Regenerate Section</span>
+              <span>Rewrite Section</span>
             </button>
           </div>
 
-          {doc.warnings.length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/30">
-              <h2 className="text-xs font-semibold text-amber-900 dark:text-amber-300">Open Review Notes</h2>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-amber-800 dark:text-amber-200">
-                {doc.warnings.map((w) => (
+          {doc.warnings.length > 0 && linkedProject && (
+            <div className="rounded-2xl border border-[#F7CE8A] bg-[#FFF8EB] p-4 dark:border-amber-900/60 dark:bg-amber-950/30">
+              <h2 className="text-xs font-bold text-[#B45309] dark:text-amber-300">Notes</h2>
+              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] text-[#92400E] dark:text-amber-200">
+                {doc.warnings.slice(0, 3).map((w) => (
                   <li key={w}>{w}</li>
                 ))}
               </ul>
-              {linkedProject && (
-                <button
-                  type="button"
-                  onClick={() => navigate(`/requirements?projectId=${encodeURIComponent(linkedProject.id)}`)}
-                  className="mt-3 text-[11px] font-semibold text-amber-900 underline dark:text-amber-200"
-                >
-                  Open project requirements
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => navigate(`/requirements?projectId=${encodeURIComponent(linkedProject.id)}`)}
+                className="mt-2.5 text-[11px] font-semibold text-[#B45309] underline dark:text-amber-200"
+              >
+                Open requirements
+              </button>
             </div>
           )}
         </aside>
@@ -705,8 +646,8 @@ export default function DocumentPreviewPage() {
       <ConfirmDialog
         open={Boolean(sectionToDelete)}
         title="Delete section?"
-        description={`Remove "${sectionToDelete?.title || ''}" from this SRS document? You can restore it with Undo.`}
-        confirmLabel="Remove Section"
+        description={`Remove "${sectionToDelete?.title || ''}"? You can undo this.`}
+        confirmLabel="Remove"
         onCancel={() => setSectionToDelete(null)}
         onConfirm={() => {
           if (sectionToDelete) removeSection(sectionToDelete.id);

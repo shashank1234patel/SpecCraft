@@ -1,5 +1,5 @@
-import { Loader2, Send } from 'lucide-react';
-import React, { useState } from 'react';
+import { ArrowUp, Loader2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { sendAIChatMessage } from '../services/aiService';
 import type { AIMode, ChatMessage, ProjectData } from '../types/srs';
 import { makeId } from '../utils/formatDate';
@@ -13,9 +13,10 @@ const SUGGESTED_PROMPTS = [
 interface AIChatProps {
   project: ProjectData | null;
   aiMode: AIMode;
+  initialPrompt?: string;
 }
 
-export function AIChat({ project, aiMode }: AIChatProps) {
+export function AIChat({ project, aiMode, initialPrompt }: AIChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome-msg',
@@ -28,6 +29,12 @@ export function AIChat({ project, aiMode }: AIChatProps) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (initialPrompt) {
+      setInput(initialPrompt);
+    }
+  }, [initialPrompt]);
 
   const sendMessage = async (text: string) => {
     const trimmed = text.trim();
@@ -66,13 +73,13 @@ export function AIChat({ project, aiMode }: AIChatProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    sendMessage(input);
+    void sendMessage(input);
   };
 
   return (
-    <div className="flex h-[520px] flex-col rounded-3xl border border-[#EBEAE6] bg-white shadow-[0_4px_20px_rgba(9,25,47,0.03)] dark:border-slate-800 dark:bg-[#111827]">
-      <div className="flex items-center justify-between border-b border-[#EBEAE6] px-5 py-3.5 dark:border-slate-800">
-        <p className="text-sm font-semibold text-[#09192F] dark:text-white">
+    <div className="flex h-[480px] flex-col rounded-2xl border border-[#EBEAE6] bg-white shadow-[0_8px_28px_rgba(9,25,47,0.04)] dark:border-slate-800 dark:bg-[#111827]">
+      <div className="flex items-center justify-between border-b border-[#EBEAE6] px-5 py-3 dark:border-slate-800">
+        <p className="text-xs font-semibold text-[#09192F] dark:text-white">
           {project ? project.name : 'AI Chat'}
         </p>
         <span className="text-[11px] font-medium text-[#8C93A0]">
@@ -120,7 +127,7 @@ export function AIChat({ project, aiMode }: AIChatProps) {
               type="button"
               disabled={loading}
               onClick={() => sendMessage(prompt)}
-              className="rounded-full border border-[#EBEAE6] bg-[#F7F7F5] px-3 py-1 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#EBEAE6] hover:text-[#09192F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-lg border border-[#EBEAE6] bg-[#F7F7F5] px-2.5 py-1 text-xs font-medium text-[#5B6472] transition-colors hover:bg-[#EBEAE6] hover:text-[#09192F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >
               {prompt}
             </button>
@@ -132,16 +139,16 @@ export function AIChat({ project, aiMode }: AIChatProps) {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask a question..."
-            className="h-10 flex-1 rounded-full border border-[#EBEAE6] bg-[#F7F7F5] px-4 text-sm text-[#09192F] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            placeholder="Ask AI a question..."
+            className="h-10 flex-1 rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] px-4 text-sm text-[#09192F] focus:border-[#09192F]/35 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
             aria-label="Send message"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#09192F] text-white transition-colors hover:bg-[#132C4E] disabled:opacity-40 dark:bg-amber-500 dark:text-[#09192F]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#09192F] text-white transition-colors hover:bg-[#132C4E] disabled:opacity-40 dark:bg-amber-500 dark:text-[#09192F]"
           >
-            <Send className="h-4 w-4" />
+            <ArrowUp className="h-4 w-4" />
           </button>
         </form>
       </div>

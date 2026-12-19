@@ -1,17 +1,28 @@
-import { ArrowRight, FilePlus2, LayoutTemplate, Sparkles } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  Download,
+  Eye,
+  FilePlus2,
+  FileText,
+  FolderKanban,
+  LayoutTemplate,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DashboardShell } from '../components/DashboardShell';
-import { DocumentCard } from '../components/DocumentCard';
 import { StatCard } from '../components/StatCard';
+import { StatusText } from '../components/StatusText';
 import { useApp } from '../context/AppContext';
 import { exportDocumentToDOCX, exportDocumentToPDF } from '../services/exportService';
 import type { SRSDocument } from '../types/srs';
+import { formatShortDate } from '../utils/formatDate';
 
 export default function Dashboard() {
-  const { user, projects, documents, settings, deleteDocument, duplicateDocument, recordExport, pushToast } =
-    useApp();
+  const { user, projects, documents, settings, deleteDocument, recordExport, pushToast } = useApp();
   const navigate = useNavigate();
   const [docToDelete, setDocToDelete] = useState<SRSDocument | null>(null);
 
@@ -44,102 +55,171 @@ export default function Dashboard() {
 
   return (
     <DashboardShell
-      title={firstName ? `Welcome back, ${firstName}` : 'Dashboard'}
-      actions={
-        <Link
-          to="/projects/new"
-          className="inline-flex items-center gap-2 rounded-full bg-[#09192F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132C4E] whitespace-nowrap dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
-        >
-          <FilePlus2 className="h-4 w-4" />
-          <span>New SRS</span>
-        </Link>
-      }
+      title={firstName ? `Welcome back, ${firstName}!` : 'Dashboard'}
+      subtitle="Create and manage your SRS documents."
     >
-      {/* Simple stats */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="Workspace statistics">
-        <StatCard label="Projects" value={projects.length} />
-        <StatCard label="Documents" value={documents.length} />
-        <StatCard label="Drafts" value={draftCount} />
-        <StatCard label="Completed" value={completedCount} />
+      {/* Minimal KPI row */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="Workspace overview">
+        <StatCard label="Total Documents" value={documents.length} icon={FileText} />
+        <StatCard label="Projects" value={projects.length} icon={FolderKanban} />
+        <StatCard label="Completed" value={completedCount} icon={CheckCircle2} />
+        <StatCard label="Drafts" value={draftCount} icon={Clock} />
       </section>
 
-      {/* Quick actions */}
-      <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4" aria-label="Quick actions">
+      {/* Clean visual starter cards */}
+      <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Quick actions">
         <Link
           to="/projects/new"
-          className="group flex items-center justify-between gap-3 rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_4px_20px_rgba(9,25,47,0.03)] transition-all hover:border-[#F7CE8A] hover:bg-[#FFF8EB]/50 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-amber-700/60"
+          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all hover:border-[#F7CE8A] hover:shadow-[0_8px_24px_rgba(9,25,47,0.05)] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-amber-700/60"
         >
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FEF0D1] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300">
-              <FilePlus2 className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-semibold text-[#09192F] dark:text-white">Create New SRS</span>
+          <div className="flex h-28 items-center justify-center rounded-xl bg-[#FFF8EB] p-4 dark:bg-amber-950/25">
+            <div className="w-full max-w-[160px] rounded-xl border border-[#F7CE8A]/80 bg-white p-3 shadow-xs transition-transform duration-300 group-hover:-translate-y-0.5 dark:border-amber-800/50 dark:bg-slate-900">
+              <div className="flex items-center justify-between">
+                <span className="h-2 w-12 rounded-full bg-[#09192F]/80 dark:bg-amber-400/80" />
+                <FilePlus2 className="h-3.5 w-3.5 text-[#F59E0B]" />
+              </div>
+              <div className="mt-2.5 space-y-1.5">
+                <div className="h-1.5 w-full rounded-full bg-[#FEF0D1] dark:bg-amber-900/50" />
+                <div className="h-1.5 w-4/5 rounded-full bg-[#F3F2EE] dark:bg-slate-800" />
+                <div className="h-1.5 w-3/5 rounded-full bg-[#F3F2EE] dark:bg-slate-800" />
+              </div>
+            </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[#8C93A0] transition-transform group-hover:translate-x-0.5" />
+          <div className="px-2.5 pt-3.5 pb-2">
+            <h2 className="text-sm font-semibold text-[#09192F] dark:text-white">Create New SRS</h2>
+            <p className="mt-0.5 text-xs text-[#5B6472] dark:text-slate-400">
+              Start a structured spec step by step.
+            </p>
+          </div>
         </Link>
 
         <Link
           to="/templates"
-          className="group flex items-center justify-between gap-3 rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_4px_20px_rgba(9,25,47,0.03)] transition-all hover:border-[#D4ECD9] hover:bg-[#F2FBF4]/50 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-emerald-700/60"
+          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all hover:border-[#D4ECD9] hover:shadow-[0_8px_24px_rgba(9,25,47,0.05)] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-emerald-800/60"
         >
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-950/60 dark:text-emerald-300">
-              <LayoutTemplate className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-semibold text-[#09192F] dark:text-white">Use a Template</span>
+          <div className="flex h-28 items-center justify-center rounded-xl bg-[#F2FBF4] p-4 dark:bg-emerald-950/20">
+            <div className="relative flex w-full max-w-[160px] flex-col items-center">
+              <div className="h-11 w-[88%] rounded-xl border border-[#D4ECD9] bg-white/80 dark:border-emerald-900/50 dark:bg-slate-900/70" />
+              <div className="-mt-7 w-full rounded-xl border border-[#D4ECD9] bg-white p-3 shadow-xs transition-transform duration-300 group-hover:-translate-y-0.5 dark:border-emerald-800/50 dark:bg-slate-900">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-950 dark:text-emerald-300">
+                    <LayoutTemplate className="h-3 w-3" />
+                  </span>
+                  <span className="h-2 w-16 rounded-full bg-[#09192F]/75 dark:bg-slate-200/75" />
+                </div>
+                <div className="mt-2 h-1.5 w-3/4 rounded-full bg-[#E5F6E9] dark:bg-emerald-900/40" />
+              </div>
+            </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[#8C93A0] transition-transform group-hover:translate-x-0.5" />
+          <div className="px-2.5 pt-3.5 pb-2">
+            <h2 className="text-sm font-semibold text-[#09192F] dark:text-white">Use a Template</h2>
+            <p className="mt-0.5 text-xs text-[#5B6472] dark:text-slate-400">
+              Pick a ready-made software blueprint.
+            </p>
+          </div>
         </Link>
 
         <Link
           to="/ai-assistant"
-          className="group flex items-center justify-between gap-3 rounded-2xl border border-[#EBEAE6] bg-white p-4 shadow-[0_4px_20px_rgba(9,25,47,0.03)] transition-all hover:border-[#09192F]/25 hover:bg-[#F7F7F5] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-600"
+          className="group flex flex-col overflow-hidden rounded-2xl border border-[#EBEAE6] bg-white p-2 transition-all hover:border-[#09192F]/25 hover:shadow-[0_8px_24px_rgba(9,25,47,0.05)] dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-600"
         >
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F2EE] text-[#09192F] dark:bg-slate-800 dark:text-slate-200">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-semibold text-[#09192F] dark:text-white">AI Assistant</span>
+          <div className="flex h-28 flex-col items-center justify-center gap-2.5 rounded-xl bg-[#F3F2EE] p-4 dark:bg-slate-800/70">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#FDE68A] via-[#F59E0B] to-[#D97706] shadow-[0_6px_18px_rgba(245,158,11,0.35)] transition-transform duration-300 group-hover:scale-105">
+              <Sparkles className="h-4 w-4 text-white" />
+            </div>
+            <div className="flex w-full max-w-[152px] items-center justify-between rounded-full border border-[#EBEAE6] bg-white px-3 py-1.5 shadow-xs dark:border-slate-700 dark:bg-slate-900">
+              <span className="h-1.5 w-16 rounded-full bg-[#D7D5CE] dark:bg-slate-700" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#09192F] dark:bg-amber-400" />
+            </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[#8C93A0] transition-transform group-hover:translate-x-0.5" />
+          <div className="px-2.5 pt-3.5 pb-2">
+            <h2 className="text-sm font-semibold text-[#09192F] dark:text-white">AI Assistant</h2>
+            <p className="mt-0.5 text-xs text-[#5B6472] dark:text-slate-400">
+              Turn rough ideas into clear requirements.
+            </p>
+          </div>
         </Link>
       </section>
 
-      {/* Documents */}
-      <section className="mt-8">
+      {/* Recent Documents clean flat list */}
+      <section className="mt-7 rounded-2xl border border-[#EBEAE6] bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-lg font-semibold text-[#09192F] dark:text-white">Your Documents</h2>
+          <h2 className="text-base font-semibold text-[#09192F] dark:text-white">Recent Documents</h2>
           {documents.length > 0 && (
-            <Link to="/documents" className="text-xs font-semibold text-[#5B6472] hover:text-[#09192F] hover:underline dark:text-slate-400 dark:hover:text-white">
+            <Link
+              to="/documents"
+              className="text-xs font-semibold text-[#5B6472] transition-colors hover:text-[#09192F] dark:text-slate-400 dark:hover:text-white"
+            >
               View all
             </Link>
           )}
         </div>
 
         {recentDocs.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-[#111827]">
-            <p className="text-base font-semibold text-[#09192F] dark:text-slate-100">No documents yet</p>
-            <p className="mt-1 text-sm text-[#5B6472] dark:text-slate-400">
-              Start a new project or pick a template.
+          <div className="rounded-xl border border-dashed border-[#D7D5CE] px-6 py-12 text-center dark:border-slate-700">
+            <p className="text-sm font-semibold text-[#09192F] dark:text-slate-100">No documents yet</p>
+            <p className="mt-1 text-xs text-[#5B6472] dark:text-slate-400">
+              Start a new SRS or pick a template above.
             </p>
-            <Link
-              to="/projects/new"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#09192F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
-            >
-              Create New SRS
-            </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="space-y-2.5">
             {recentDocs.map((doc) => (
-              <DocumentCard
+              <div
                 key={doc.id}
-                document={doc}
-                onEdit={(d) => navigate(`/documents/${d.id}`)}
-                onDownload={handleDownload}
-                onDuplicate={(d) => duplicateDocument(d.id)}
-                onDelete={(d) => setDocToDelete(d)}
-              />
+                className="flex flex-col justify-between gap-3 rounded-xl border border-[#EBEAE6] px-4 py-3 transition-colors hover:border-[#D7D5CE] hover:bg-[#F7F7F5]/60 sm:flex-row sm:items-center dark:border-slate-800 dark:hover:border-slate-700 dark:hover:bg-slate-800/40"
+              >
+                <button
+                  type="button"
+                  onClick={() => navigate(`/documents/${doc.id}`)}
+                  className="flex min-w-0 flex-1 items-center gap-3.5 text-left"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF8EB] text-[#B45309] dark:bg-amber-950/50 dark:text-amber-300">
+                    <FileText className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#09192F] dark:text-white">
+                      {doc.projectName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#8C93A0] dark:text-slate-400">
+                      Updated {formatShortDate(doc.updatedAt)} · v{doc.version}
+                    </p>
+                  </div>
+                </button>
+
+                <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                  <StatusText status={doc.status} />
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/documents/${doc.id}`)}
+                      title="Open"
+                      aria-label={`Open ${doc.projectName}`}
+                      className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownload(doc)}
+                      title="Download"
+                      aria-label={`Download ${doc.projectName}`}
+                      className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                    >
+                      <Download className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDocToDelete(doc)}
+                      title="Delete"
+                      aria-label={`Delete ${doc.projectName}`}
+                      className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         )}

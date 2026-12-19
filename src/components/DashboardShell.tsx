@@ -7,13 +7,20 @@ import { Sidebar } from './Sidebar';
 import { ThemeToggle } from './ThemeToggle';
 
 interface DashboardShellProps {
-  title: string;
+  title?: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  hideHeader?: boolean;
   children: React.ReactNode;
 }
 
-export function DashboardShell({ title, subtitle, actions, children }: DashboardShellProps) {
+export function DashboardShell({
+  title,
+  subtitle,
+  actions,
+  hideHeader = false,
+  children,
+}: DashboardShellProps) {
   const { activities, documents, user } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -33,27 +40,27 @@ export function DashboardShell({ title, subtitle, actions, children }: Dashboard
     <div className="min-h-screen bg-[#F7F7F5] text-[#09192F] dark:bg-[#0B1120] dark:text-slate-100">
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <div className="flex min-h-screen flex-col lg:pl-56">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#EBEAE6] bg-white/95 px-4 backdrop-blur-sm sm:px-6 dark:border-slate-800 dark:bg-[#111827]/95">
+      <div className="flex min-h-screen flex-col lg:pl-60">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[#EBEAE6] bg-white/95 px-4 backdrop-blur-sm sm:px-6 dark:border-slate-800 dark:bg-[#111827]/95">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#EBEAE6] bg-white text-[#09192F] hover:bg-[#F3F2EE] lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#EBEAE6] bg-white text-[#09192F] hover:bg-[#F3F2EE] lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <form onSubmit={handleSearch} className="relative hidden w-full max-w-xs sm:block">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C93A0]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8C93A0]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search documents..."
                 aria-label="Search documents"
-                className="h-9 w-full rounded-full border border-[#EBEAE6] bg-[#F7F7F5] pr-4 pl-10 text-sm text-[#09192F] placeholder:text-[#8C93A0] focus:border-[#09192F]/40 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
+                className="h-8.5 w-full rounded-xl border border-[#EBEAE6] bg-[#F7F7F5] pr-3.5 pl-9 text-xs text-[#09192F] placeholder:text-[#8C93A0] focus:border-[#09192F]/35 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
               />
             </form>
           </div>
@@ -61,10 +68,10 @@ export function DashboardShell({ title, subtitle, actions, children }: Dashboard
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/projects/new"
-              className="hidden items-center gap-1.5 rounded-full bg-[#09192F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#132C4E] whitespace-nowrap sm:inline-flex dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
+              aria-label="Create new SRS"
+              className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-[#09192F] text-white transition-colors hover:bg-[#132C4E] lg:hidden dark:bg-amber-500 dark:text-[#09192F]"
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span>New SRS</span>
+              <Plus className="h-4 w-4" />
             </Link>
 
             <div className="relative">
@@ -75,7 +82,7 @@ export function DashboardShell({ title, subtitle, actions, children }: Dashboard
                   setProfileOpen(false);
                 }}
                 aria-label="Recent activity"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#EBEAE6] bg-white text-[#4B5563] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-xl text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 <Bell className="h-4 w-4" />
               </button>
@@ -116,12 +123,9 @@ export function DashboardShell({ title, subtitle, actions, children }: Dashboard
                   setNotifOpen(false);
                 }}
                 aria-label="Account menu"
-                className="flex h-9 items-center gap-2 rounded-full border border-[#EBEAE6] bg-white pr-3 pl-1.5 text-xs font-semibold text-[#09192F] transition-colors hover:bg-[#F3F2EE] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-[#09192F] text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:bg-amber-500 dark:text-[#09192F]"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#09192F] text-[10px] font-semibold text-white dark:bg-amber-500 dark:text-[#09192F]">
-                  {(user?.name || 'U').slice(0, 1).toUpperCase()}
-                </span>
-                <span className="hidden max-w-[96px] truncate md:inline">{user?.name || 'Account'}</span>
+                {(user?.name || 'U').slice(0, 1).toUpperCase()}
               </button>
 
               {profileOpen && (
@@ -138,7 +142,7 @@ export function DashboardShell({ title, subtitle, actions, children }: Dashboard
                     onClick={() => setProfileOpen(false)}
                     className="block rounded-xl px-3 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    Help
+                    Help Center
                   </Link>
                   <Link
                     to="/"
@@ -153,16 +157,24 @@ export function DashboardShell({ title, subtitle, actions, children }: Dashboard
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
-          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#09192F] dark:text-slate-50">{title}</h1>
-              {subtitle && (
-                <p className="mt-1 text-sm text-[#5B6472] dark:text-slate-400">{subtitle}</p>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-7 sm:px-8 lg:py-9">
+          {!hideHeader && (title || actions) && (
+            <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              {title && (
+                <div>
+                  <h1 className="font-display text-2xl font-bold tracking-tight text-[#09192F] sm:text-[26px] dark:text-slate-50">
+                    {title}
+                  </h1>
+                  {subtitle && (
+                    <p className="mt-1 text-base font-medium text-[#8C93A0] dark:text-slate-400">
+                      {subtitle}
+                    </p>
+                  )}
+                </div>
               )}
+              {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
             </div>
-            {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
-          </div>
+          )}
 
           {children}
         </main>

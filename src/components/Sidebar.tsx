@@ -1,11 +1,11 @@
 import {
-  FilePlus2,
   FolderOpen,
   HelpCircle,
   LayoutDashboard,
   LayoutTemplate,
   ListChecks,
   LogOut,
+  Plus,
   Settings,
   Sparkles,
   X,
@@ -15,7 +15,6 @@ import { useApp } from '../context/AppContext';
 
 const MAIN_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/projects/new', label: 'New SRS', icon: FilePlus2 },
   { to: '/documents', label: 'Documents', icon: FolderOpen },
   { to: '/requirements', label: 'Requirements', icon: ListChecks },
   { to: '/templates', label: 'Templates', icon: LayoutTemplate },
@@ -23,8 +22,8 @@ const MAIN_NAV = [
 ];
 
 const SECONDARY_NAV = [
+  { to: '/help', label: 'Help Center', icon: HelpCircle },
   { to: '/settings', label: 'Settings', icon: Settings },
-  { to: '/help', label: 'Help', icon: HelpCircle },
 ];
 
 export function Sidebar({
@@ -49,27 +48,36 @@ export function Sidebar({
     const active =
       location.pathname === item.to ||
       (item.to === '/documents' && location.pathname.startsWith('/documents/'));
+
     return (
       <Link
         key={item.to}
         to={item.to}
         onClick={onClose}
-        className={`flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition-all whitespace-nowrap ${
+        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors whitespace-nowrap ${
           active
-            ? 'bg-[#09192F] text-white shadow-sm dark:bg-amber-500 dark:text-[#09192F]'
-            : 'text-[#4B5563] hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+            ? 'bg-[#F3F2EE] font-semibold text-[#09192F] dark:bg-slate-800 dark:text-white'
+            : 'font-medium text-[#5B6472] hover:bg-[#F7F7F5] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
         }`}
       >
-        <Icon className="h-4 w-4 shrink-0" />
+        <Icon
+          className={`h-4 w-4 shrink-0 ${
+            active
+              ? item.to === '/ai-assistant'
+                ? 'text-[#F59E0B]'
+                : 'text-[#09192F] dark:text-amber-400'
+              : 'text-[#8C93A0] dark:text-slate-500'
+          }`}
+        />
         <span>{item.label}</span>
       </Link>
     );
   };
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-white dark:bg-[#111827]">
+    <div className="flex h-full flex-col justify-between bg-white px-3.5 py-4 dark:bg-[#111827]">
       <div>
-        <div className="flex h-16 items-center justify-between border-b border-[#EBEAE6] px-5 dark:border-slate-800">
+        <div className="flex items-center justify-between px-2 pb-5">
           <Link
             to="/dashboard"
             onClick={onClose}
@@ -82,46 +90,65 @@ export function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-full p-1.5 text-[#5B6472] hover:bg-[#F3F2EE] lg:hidden dark:text-slate-400 dark:hover:bg-slate-800"
+            className="rounded-lg p-1.5 text-[#5B6472] hover:bg-[#F3F2EE] lg:hidden dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="space-y-1 p-3" aria-label="Workspace navigation">
+        <Link
+          to="/projects/new"
+          onClick={onClose}
+          className="mb-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#09192F] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
+        >
+          <Plus className="h-4 w-4" />
+          <span>New SRS</span>
+        </Link>
+
+        <nav className="space-y-1" aria-label="Workspace navigation">
           {MAIN_NAV.map(renderItem)}
-          <div className="my-3 border-t border-[#EBEAE6] dark:border-slate-800" />
-          {SECONDARY_NAV.map(renderItem)}
         </nav>
       </div>
 
-      <div className="border-t border-[#EBEAE6] p-3 dark:border-slate-800">
-        {user && (
-          <div className="mb-2 flex items-center gap-2.5 rounded-2xl bg-[#F7F7F5] px-3 py-2 dark:bg-slate-800/70">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#09192F] text-xs font-semibold text-white dark:bg-amber-500 dark:text-[#09192F]">
-              {user.name.slice(0, 1).toUpperCase()}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-[#09192F] dark:text-slate-100">{user.name}</p>
-              <p className="truncate text-[11px] text-[#5B6472] dark:text-slate-400">{user.role}</p>
-            </div>
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium text-[#4B5563] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-        >
-          <LogOut className="h-4 w-4 shrink-0" />
-          <span>{user ? 'Logout' : 'Home'}</span>
-        </button>
+      <div className="space-y-1 pt-4">
+        <nav className="space-y-1 pb-3" aria-label="Support and settings">
+          {SECONDARY_NAV.map(renderItem)}
+        </nav>
+
+        <div className="flex items-center justify-between gap-2 border-t border-[#EBEAE6] pt-3 dark:border-slate-800">
+          {user ? (
+            <Link
+              to="/settings"
+              onClick={onClose}
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F7F7F5] dark:hover:bg-slate-800/70"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF8EB] text-xs font-bold text-[#B45309] ring-1 ring-[#F7CE8A] dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60">
+                {user.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="truncate text-sm font-medium text-[#09192F] dark:text-slate-100">
+                {user.name}
+              </span>
+            </Link>
+          ) : (
+            <span className="px-2 text-xs text-[#8C93A0]">Workspace</span>
+          )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            title={user ? 'Logout' : 'Home'}
+            aria-label={user ? 'Logout' : 'Home'}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#8C93A0] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
 
   return (
     <>
-      <aside className="no-print hidden w-56 shrink-0 border-r border-[#EBEAE6] lg:fixed lg:inset-y-0 lg:left-0 lg:block dark:border-slate-800">
+      <aside className="no-print hidden w-60 shrink-0 border-r border-[#EBEAE6] lg:fixed lg:inset-y-0 lg:left-0 lg:block dark:border-slate-800">
         {navContent}
       </aside>
 

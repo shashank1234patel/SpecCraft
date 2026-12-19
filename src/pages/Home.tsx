@@ -111,6 +111,8 @@ export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [activeStep, setActiveStep] = useState<number>(1);
   const [paused, setPaused] = useState<boolean>(false);
+  const [activeFeature, setActiveFeature] = useState<number | null>(null);
+  const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
 
   // Subtle interactive step cycling matching the animated document workflow theme
   useEffect(() => {
@@ -268,9 +270,10 @@ export default function Home() {
               Features
             </h2>
 
-            <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-7 grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((feat, idx) => {
                 const Icon = feat.icon;
+                const isOpen = activeFeature === idx || hoveredFeature === idx;
                 const innerStyles =
                   feat.tone === 'mint'
                     ? 'border-[#D4ECD9] bg-[#F2FBF4] dark:border-emerald-900/50 dark:bg-emerald-950/20'
@@ -285,14 +288,31 @@ export default function Home() {
                     : 'bg-[#F0EFEA] text-[#09192F] dark:bg-slate-800 dark:text-slate-200';
 
                 return (
-                  <article
+                  <button
                     key={feat.title}
-                    className="sc-animate-rise group flex flex-col justify-between rounded-2xl border border-[#ECEBE6] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D9D7CF] hover:shadow-[0_6px_20px_rgba(9,25,47,0.05)] dark:border-slate-800 dark:bg-[#161E2E] dark:hover:border-slate-700"
+                    type="button"
+                    aria-expanded={isOpen}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === 'mouse') setHoveredFeature(idx);
+                    }}
+                    onPointerLeave={(e) => {
+                      if (e.pointerType === 'mouse') setHoveredFeature(null);
+                    }}
+                    onFocus={() => setHoveredFeature(idx)}
+                    onBlur={() => setHoveredFeature(null)}
+                    onClick={() => setActiveFeature((prev) => (prev === idx ? null : idx))}
+                    className={`sc-animate-rise w-full cursor-pointer rounded-2xl border p-5 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09192F] dark:bg-[#161E2E] ${
+                      isOpen
+                        ? '-translate-y-1.5 scale-[1.02] border-[#D9D7CF] bg-white shadow-[0_14px_30px_rgba(9,25,47,0.09)] dark:border-slate-600 dark:shadow-[0_14px_30px_rgba(0,0,0,0.35)]'
+                        : 'border-[#ECEBE6] bg-white hover:border-[#D9D7CF] dark:border-slate-800'
+                    }`}
                     style={{ animationDelay: `${100 + idx * 50}ms` }}
                   >
                     <div className="flex items-center gap-3.5">
                       <div
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 ${iconWellStyles}`}
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ${
+                          isOpen ? 'scale-110' : ''
+                        } ${iconWellStyles}`}
                       >
                         <Icon className="h-4 w-4" />
                       </div>
@@ -301,12 +321,24 @@ export default function Home() {
                       </h3>
                     </div>
 
-                    <div className={`mt-4 rounded-xl border px-4 py-3 transition-colors duration-200 ${innerStyles}`}>
-                      <p className="text-xs leading-relaxed text-[#3F4856] sm:text-sm dark:text-slate-300">
-                        {feat.description}
-                      </p>
+                    <div
+                      className={`grid transition-all duration-300 ease-out ${
+                        isOpen ? 'mt-4 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div
+                          className={`rounded-xl border px-4 py-3 transition-transform duration-300 ease-out ${
+                            isOpen ? 'translate-y-0' : '-translate-y-1'
+                          } ${innerStyles}`}
+                        >
+                          <p className="text-xs leading-relaxed text-[#3F4856] sm:text-sm dark:text-slate-300">
+                            {feat.description}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                  </article>
+                  </button>
                 );
               })}
             </div>

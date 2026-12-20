@@ -139,8 +139,16 @@ function useRevealOnScroll<T extends HTMLElement>() {
 export default function Home() {
   const { user } = useApp();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [activeStep, setActiveStep] = useState<number>(1);
-  const [paused, setPaused] = useState<boolean>(false);
+  const [activeStep, setActiveStep] = useState(0);
+  const [hoveredHow, setHoveredHow] = useState(false);
+  const [touchingHow, setTouchingHow] = useState(false);
+  const [stepSelection, setStepSelection] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const stepScrollerRef = useRef<HTMLDivElement | null>(null);
+  const stepButtonsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
   const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
 
@@ -148,14 +156,43 @@ export default function Home() {
   const featuresReveal = useRevealOnScroll<HTMLElement>();
   const faqReveal = useRevealOnScroll<HTMLElement>();
 
-  // Subtle interactive step cycling matching the animated document workflow theme
   useEffect(() => {
-    if (paused) return;
+    if (typeof window.matchMedia !== 'function') return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setReducedMotion(preference.matches);
+    updatePreference();
+    preference.addEventListener('change', updatePreference);
+    return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+
+  // Restart the interval after each step or manual selection.
+  useEffect(() => {
+    if (!howReveal.visible || hoveredHow || touchingHow || reducedMotion) return;
     const timer = window.setInterval(() => {
       setActiveStep((prev) => (prev + 1) % STEPS.length);
-    }, 3200);
+    }, 3000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [activeStep, stepSelection, howReveal.visible, hoveredHow, touchingHow, reducedMotion]);
+
+  // Keep the active button visible in the horizontal list on smaller screens.
+  useEffect(() => {
+    const scroller = stepScrollerRef.current;
+    const button = stepButtonsRef.current[activeStep];
+    if (!howReveal.visible || !scroller || !button) return;
+    const bounds = scroller.getBoundingClientRect();
+    const buttonBounds = button.getBoundingClientRect();
+    const offset = buttonBounds.left < bounds.left
+      ? buttonBounds.left - bounds.left
+      : buttonBounds.right > bounds.right ? buttonBounds.right - bounds.right : 0;
+    if (offset) {
+      scroller.scrollTo({ left: scroller.scrollLeft + offset, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  }, [activeStep, howReveal.visible, reducedMotion]);
+
+  const selectStep = (index: number) => {
+    setActiveStep(index);
+    setStepSelection((value) => value + 1);
+  };
 
   return (
     <div className="min-h-screen bg-[#F7F7F5] text-[#09192F] dark:bg-[#1E293B] dark:text-slate-100">
@@ -244,8 +281,15 @@ export default function Home() {
           className={`mt-12 transition-all duration-700 ease-out ${
             howReveal.visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
           }`}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') setHoveredHow(true);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === 'mouse') setHoveredHow(false);
+          }}
+          onTouchStart={() => setTouchingHow(true)}
+          onTouchEnd={() => setTouchingHow(false)}
+          onTouchCancel={() => setTouchingHow(false)}
         >
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4 px-1">
             <h2 className="text-2xl font-bold tracking-tight text-[#09192F] sm:text-3xl dark:text-white">
@@ -259,7 +303,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="overflow-x-auto pb-2">
+          <div ref={stepScrollerRef} className="overflow-x-auto pb-2">
             <div className="flex min-w-[720px] items-stretch divide-x divide-[#EFEEE9] rounded-full border border-[#EBEAE6] bg-white p-2 shadow-[0_4px_20px_rgba(9,25,47,0.035)] dark:divide-slate-600/70 dark:border-slate-600/80 dark:bg-[#2A374C]">
               {STEPS.map((step, idx) => {
                 const Icon = step.icon;
@@ -269,9 +313,19 @@ export default function Home() {
                   <button
                     key={step.number}
                     type="button"
-                    onClick={() => setActiveStep(idx)}
-                    style={{
-                      transitionDelay: howReveal.visible ? `${idx * 45}ms` : '0ms',
+                    ref={(element) => { stepButtonsRef.current[idx] = element; }}
+                    aria-current={isActive ? 'step' : undefined}
+                    onClick={() => selectStep(idx)}
+                    onKeyDown={(event) => {
+                      let next: number;
+                      if (event.key === 'ArrowRight') next = (idx + 1) % STEPS.length;
+                      else if (event.key === 'ArrowLeft') next = (idx - 1 + STEPS.length) % STEPS.length;
+                      else if (event.key === 'Home') next = 0;
+                      else if (event.key === 'End') next = STEPS.length - 1;
+                      else return;
+                      event.preventDefault();
+                      selectStep(next);
+                      stepButtonsRef.current[next]?.focus({ preventScroll: true });
                     }}
                     className={`flex flex-1 items-center gap-3 rounded-full px-4 py-2.5 text-left transition-all duration-300 ${
                       howReveal.visible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
@@ -293,7 +347,9 @@ export default function Home() {
                       {isDone ? <Check className="h-4 w-4 stroke-[2.5]" /> : <Icon className="h-4 w-4" />}
                     </span>
                     <div className="min-w-0">
-                      <span className="block font-mono text-[11px] font-medium text-[#8B929E] tabular-nums">
+                      <span className={`block font-mono text-[11px] tabular-nums ${isActive
+                        ? 'font-semibold text-[#B45309] dark:text-amber-300'
+                        : 'font-medium text-[#8B929E]'}`}>
                         {step.number}
                       </span>
                       <span className="block truncate text-xs font-semibold text-[#09192F] dark:text-white">

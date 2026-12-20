@@ -21,7 +21,7 @@ import type { DocumentStatus, SRSDocument } from '../types/srs';
 import { formatShortDate } from '../utils/formatDate';
 
 export default function MyDocuments() {
-  const { documents, settings, deleteDocument, duplicateDocument, recordExport, pushToast } = useApp();
+  const { documents, documentsLoading, documentsError, reloadDocuments, pendingLocalDocuments, importingDocuments, importLocalDocuments, settings, deleteDocument, duplicateDocument, recordExport, pushToast } = useApp();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -88,6 +88,17 @@ export default function MyDocuments() {
         </Link>
       }
     >
+      {!documentsLoading && !documentsError && pendingLocalDocuments > 0 && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EBEAE6] bg-white p-4 dark:border-slate-600/80 dark:bg-[#2A374C]">
+          <p className="text-xs text-[#5B6472] dark:text-slate-300">
+            {pendingLocalDocuments} browser-saved document(s) can be imported to Supabase. Local copies will remain in this browser.
+          </p>
+          <button type="button" disabled={importingDocuments} onClick={importLocalDocuments}
+            className="rounded-xl bg-[#09192F] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 dark:bg-amber-500 dark:text-[#09192F]">
+            {importingDocuments ? 'Importing...' : 'Import documents'}
+          </button>
+        </div>
+      )}
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#EBEAE6] bg-white p-1 dark:border-slate-600/80 dark:bg-[#2A374C]">
           {(['All', 'Draft', 'In Progress', 'Completed'] as const).map((status) => (
@@ -159,7 +170,12 @@ export default function MyDocuments() {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {documentsLoading || documentsError ? (
+        <div role="status" className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-500/75 dark:bg-[#2A374C]">
+          <p className="text-sm text-[#5B6472] dark:text-slate-300">{documentsError || 'Loading documents...'}</p>
+          {documentsError && <button type="button" onClick={reloadDocuments} className="mt-3 text-xs font-semibold text-[#09192F] dark:text-amber-300">Retry</button>}
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-500/75 dark:bg-[#2A374C]">
           <p className="text-sm font-semibold text-[#09192F] dark:text-white">No documents found</p>
           <p className="mt-1 text-xs text-[#5B6472] dark:text-slate-400">

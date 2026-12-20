@@ -34,6 +34,7 @@ export default function Requirements() {
     setActiveProjectId,
     upsertProject,
     generateDocumentFromProject,
+    documentGenerating,
     pushToast,
   } = useApp();
   const [searchParams] = useSearchParams();
@@ -183,9 +184,10 @@ export default function Requirements() {
     setNfrCustomCat('');
   };
 
-  const handleGenerateSRS = () => {
-    const doc = generateDocumentFromProject(draft);
-    navigate(`/documents/${doc.id}`);
+  const handleGenerateSRS = async () => {
+    if (!draft) return;
+    const doc = await generateDocumentFromProject(draft);
+    if (doc) navigate(`/documents/${doc.id}`);
   };
 
   return (
@@ -211,6 +213,7 @@ export default function Requirements() {
           <button
             type="button"
             onClick={handleGenerateSRS}
+            disabled={documentGenerating}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] whitespace-nowrap dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
           >
             <FileText className="h-3.5 w-3.5" />
@@ -669,6 +672,7 @@ export default function Requirements() {
         <button
           type="button"
           onClick={handleGenerateSRS}
+          disabled={documentGenerating}
           className="inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
         >
           <span>Generate SRS</span>

@@ -72,6 +72,7 @@ export default function AIAnalysis() {
     createBlankProject,
     upsertProject,
     generateDocumentFromProject,
+    documentGenerating,
     settings,
     updateSettings,
     serverAIConfigured,
@@ -690,9 +691,10 @@ export default function AIAnalysis() {
                 {project && (
                   <button
                     type="button"
-                    onClick={() => {
-                      const doc = generateDocumentFromProject(project);
-                      navigate(`/documents/${doc.id}`);
+                    disabled={documentGenerating}
+                    onClick={async () => {
+                      const doc = await generateDocumentFromProject(project);
+                      if (doc) navigate(`/documents/${doc.id}`);
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
                   >

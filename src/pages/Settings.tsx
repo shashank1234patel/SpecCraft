@@ -181,7 +181,7 @@ export default function Settings() {
         <section className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
           <h2 className="text-sm font-bold text-[#09192F] dark:text-white">Workspace Data</h2>
           <p className="mt-1 text-xs text-[#8C93A0] dark:text-slate-400">
-            Remove all saved projects, documents, and activity from this browser.
+            Remove local projects, document backups and activity. Supabase documents remain available.
           </p>
           <button
             type="button"
@@ -197,7 +197,7 @@ export default function Settings() {
       <ConfirmDialog
         open={confirmReset}
         title="Clear all workspace data?"
-        description="This permanently removes your saved projects, documents, and updates from this browser."
+        description="This removes projects, document backups and activity from this browser. Documents stored in Supabase remain available."
         confirmLabel="Clear Data"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {

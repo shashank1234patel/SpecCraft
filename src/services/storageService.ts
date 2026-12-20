@@ -51,12 +51,7 @@ export function ensureInitialSeed(): void {
   if (typeof window === 'undefined') return;
   const cleaned = window.localStorage.getItem(KEYS.cleanV2);
   if (!cleaned) {
-    // Wipe any previously seeded/stored workspace data so the app starts completely empty.
-    window.localStorage.removeItem(KEYS.projects);
-    window.localStorage.removeItem(KEYS.documents);
-    window.localStorage.removeItem(KEYS.activities);
-    window.localStorage.removeItem(KEYS.activeProjectId);
-    window.localStorage.removeItem(KEYS.seeded);
+    // Keep existing workspace data available for document import.
     window.localStorage.setItem(KEYS.cleanV2, 'true');
   }
 }

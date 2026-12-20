@@ -385,7 +385,7 @@ export default function CreateProject() {
     }
   };
 
-  const handleGenerateSRS = () => {
+  const handleGenerateSRS = async () => {
     if (!analysis) return;
     setStep(3);
     const finalizedProject = buildProjectFromAnalysis(
@@ -395,8 +395,9 @@ export default function CreateProject() {
       user?.name || ''
     );
     upsertProject(finalizedProject, `Analyzed project: ${finalizedProject.name}`);
-    const doc = generateDocumentFromProject(finalizedProject);
-    navigate(`/documents/${encodeURIComponent(doc.id)}`);
+    const doc = await generateDocumentFromProject(finalizedProject);
+    if (doc) navigate(`/documents/${encodeURIComponent(doc.id)}`);
+    else setStep(2);
   };
 
   const handleRegenerateField = async (

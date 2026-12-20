@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type {
   ActivityItem,
   DocumentStatus,
@@ -20,11 +20,17 @@ import {
   loadUser,
   saveActiveProjectId,
   saveActivities,
-  saveDocuments,
   saveProjects,
   saveSettings,
   saveUser,
 } from '../services/storageService';
+import {
+  createSrsDocument,
+  deleteSrsDocument,
+  fetchSrsDocument,
+  fetchSrsDocuments,
+  updateSrsDocument,
+} from '../services/srsDocumentService';
 import { checkServerAIStatus } from '../services/aiService';
 import { makeId, todayIsoDate } from '../utils/formatDate';
 import { generateSRSDocument } from '../utils/generateSRS';
@@ -40,6 +46,14 @@ interface AppContextValue {
   user: UserProfile | null;
   projects: ProjectData[];
   documents: SRSDocument[];
+  documentsLoading: boolean;
+  documentsError: string | null;
+  documentGenerating: boolean;
+  pendingLocalDocuments: number;
+  importingDocuments: boolean;
+  importLocalDocuments: () => Promise<void>;
+  reloadDocuments: () => void;
+  fetchDocument: (id: string) => Promise<SRSDocument | null>;
   activities: ActivityItem[];
   settings: UserSettings;
   activeProjectId: string;
@@ -56,11 +70,11 @@ interface AppContextValue {
   upsertProject: (project: ProjectData, logLabel?: string) => ProjectData;
   createBlankProject: (overrides?: Partial<ProjectData>) => ProjectData;
   deleteProject: (projectId: string) => void;
-  generateDocumentFromProject: (project: ProjectData) => SRSDocument;
-  saveDocument: (doc: SRSDocument, logActivity?: boolean) => void;
-  updateDocumentStatus: (docId: string, status: DocumentStatus) => void;
-  duplicateDocument: (docId: string) => SRSDocument | null;
-  deleteDocument: (docId: string) => void;
+  generateDocumentFromProject: (project: ProjectData) => Promise<SRSDocument | null>;
+  saveDocument: (doc: SRSDocument, logActivity?: boolean) => Promise<boolean>;
+  updateDocumentStatus: (docId: string, status: DocumentStatus) => Promise<void>;
+  duplicateDocument: (docId: string) => Promise<SRSDocument | null>;
+  deleteDocument: (docId: string) => Promise<boolean>;
   recordExport: (doc: SRSDocument, format: 'pdf' | 'docx') => void;
   resetDemoWorkspace: () => void;
   pushToast: (toast: Omit<ToastMessage, 'id'>) => void;
@@ -69,12 +83,32 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+// Keep writes in order when an autosave overlaps a later edit or deletion.
+let documentWrites: Promise<void> = Promise.resolve();
+function queueDocumentWrite<T>(write: () => Promise<T>): Promise<T> {
+  const result = documentWrites.then(write);
+  documentWrites = result.then(() => undefined, () => undefined);
+  return result;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Unable to access saved documents.';
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   ensureInitialSeed();
 
   const [user, setUser] = useState<UserProfile | null>(() => loadUser());
   const [projects, setProjects] = useState<ProjectData[]>(() => loadProjects());
-  const [documents, setDocuments] = useState<SRSDocument[]>(() => loadDocuments());
+  const [documents, setDocuments] = useState<SRSDocument[]>([]);
+  const [localDocuments, setLocalDocuments] = useState<SRSDocument[]>(() => loadDocuments());
+  const [importingDocuments, setImportingDocuments] = useState(false);
+  const importingRef = useRef(false);
+  const [documentsLoading, setDocumentsLoading] = useState(true);
+  const [documentsError, setDocumentsError] = useState<string | null>(null);
+  const [documentGenerating, setDocumentGenerating] = useState(false);
+  const generatingRef = useRef(false);
+  const [documentLoadVersion, setDocumentLoadVersion] = useState(0);
   const [activities, setActivities] = useState<ActivityItem[]>(() => loadActivities());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const [activeProjectId, setActiveProjectIdState] = useState<string>(() => {
@@ -124,9 +158,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveProjects(projects);
   }, [projects]);
 
+  const reloadDocuments = useCallback(() => setDocumentLoadVersion((version) => version + 1), []);
+  const userId = user?.id;
   useEffect(() => {
-    saveDocuments(documents);
-  }, [documents]);
+    let cancelled = false;
+    if (!userId) {
+      setDocuments([]);
+      setDocumentsLoading(false);
+      setDocumentsError(null);
+      return;
+    }
+    setDocumentsLoading(true);
+    setDocumentsError(null);
+    documentWrites.then(fetchSrsDocuments).then((saved) => {
+      if (!cancelled) setDocuments(saved);
+    }).catch((error: unknown) => {
+      if (!cancelled) setDocumentsError(errorMessage(error));
+    }).finally(() => {
+      if (!cancelled) setDocumentsLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [userId, documentLoadVersion]);
 
   useEffect(() => {
     saveActivities(activities);
@@ -185,7 +237,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const logoutDemo = useCallback(() => {
     setUser(null);
     saveUser(null);
-    pushToast({ type: 'info', title: 'Signed out', description: 'Your local documents remain saved in this browser.' });
+    pushToast({ type: 'info', title: 'Signed out', description: 'Your saved documents remain available.' });
   }, [pushToast]);
 
   const updateProfile = useCallback(
@@ -307,33 +359,85 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const reportDocumentError = useCallback((title: string, error: unknown) => {
+    pushToast({ type: 'error', title, description: errorMessage(error) });
+  }, [pushToast]);
+
+  const pendingLocalDocuments = localDocuments.filter((local) => !documents.some((doc) => doc.id === local.id));
+  const importLocalDocuments = useCallback(async () => {
+    if (importingRef.current || documentsLoading || documentsError) return;
+    const pending = localDocuments.filter((local) => !documents.some((doc) => doc.id === local.id));
+    if (!pending.length) return;
+    importingRef.current = true;
+    setImportingDocuments(true);
+    let imported = 0;
+    try {
+      for (const doc of pending) {
+        await queueDocumentWrite(() => createSrsDocument(doc));
+        setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== doc.id)]);
+        imported += 1;
+      }
+      pushToast({ type: 'success', title: 'Documents imported', description: `${imported} document(s) saved to Supabase.` });
+    } catch (error) {
+      reportDocumentError(`Import stopped after ${imported} document(s)`, error);
+    } finally {
+      importingRef.current = false;
+      setImportingDocuments(false);
+    }
+  }, [documents, documentsError, documentsLoading, localDocuments, pushToast, reportDocumentError]);
+
+  const fetchDocument = useCallback(async (id: string): Promise<SRSDocument | null> => {
+    await documentWrites;
+    const doc = await fetchSrsDocument(id);
+    if (doc) setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== id)]);
+    return doc;
+  }, []);
+
   const generateDocumentFromProject = useCallback(
-    (project: ProjectData): SRSDocument => {
-      upsertProject(project);
-      const doc = generateSRSDocument(project, {
-        includeToc: settings.includeToc,
-        includeMissingNotes: settings.includeMissingNotes,
-      });
-      setDocuments((prev) => [doc, ...prev]);
-      addActivity({
-        type: 'generated',
-        documentId: doc.id,
-        title: `Generated ${doc.projectName} SRS`,
-        detail: `${doc.sections.length} sections · ${doc.completenessScore}% complete`,
-      });
-      pushToast({
-        type: 'success',
-        title: 'SRS document generated',
-        description: `${doc.sections.length} sections ready to review and edit.`,
-      });
-      return doc;
+    async (project: ProjectData): Promise<SRSDocument | null> => {
+      if (generatingRef.current) return null;
+      generatingRef.current = true;
+      setDocumentGenerating(true);
+      try {
+        upsertProject(project);
+        const doc = generateSRSDocument(project, {
+          includeToc: settings.includeToc,
+          includeMissingNotes: settings.includeMissingNotes,
+        });
+        await queueDocumentWrite(() => createSrsDocument(doc));
+        setDocuments((prev) => [doc, ...prev]);
+        addActivity({
+          type: 'generated',
+          documentId: doc.id,
+          title: `Generated ${doc.projectName} SRS`,
+          detail: `${doc.sections.length} sections · ${doc.completenessScore}% complete`,
+        });
+        pushToast({
+          type: 'success',
+          title: 'SRS document generated',
+          description: `${doc.sections.length} sections ready to review and edit.`,
+        });
+        return doc;
+      } catch (error) {
+        reportDocumentError('Could not save generated document', error);
+        return null;
+      } finally {
+        generatingRef.current = false;
+        setDocumentGenerating(false);
+      }
     },
-    [addActivity, pushToast, settings.includeMissingNotes, settings.includeToc, upsertProject]
+    [addActivity, pushToast, reportDocumentError, settings.includeMissingNotes, settings.includeToc, upsertProject]
   );
 
   const saveDocument = useCallback(
-    (doc: SRSDocument, logActivity = false) => {
+    async (doc: SRSDocument, logActivity = false): Promise<boolean> => {
       const updated = { ...doc, updatedAt: new Date().toISOString() };
+      try {
+        await queueDocumentWrite(() => updateSrsDocument(updated));
+      } catch (error) {
+        reportDocumentError('Could not save document', error);
+        return false;
+      }
       setDocuments((prev) => {
         const idx = prev.findIndex((d) => d.id === updated.id);
         if (idx >= 0) {
@@ -351,22 +455,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           detail: `Version ${updated.version} · ${updated.status}`,
         });
       }
+      return true;
     },
-    [addActivity]
+    [addActivity, reportDocumentError]
   );
 
   const updateDocumentStatus = useCallback(
-    (docId: string, status: DocumentStatus) => {
-      setDocuments((prev) =>
-        prev.map((d) => (d.id === docId ? { ...d, status, updatedAt: new Date().toISOString() } : d))
-      );
-      pushToast({ type: 'success', title: `Status updated to ${status}` });
+    async (docId: string, status: DocumentStatus) => {
+      const doc = documents.find((item) => item.id === docId);
+      if (doc && await saveDocument({ ...doc, status }, true)) {
+        pushToast({ type: 'success', title: `Status updated to ${status}` });
+      }
     },
-    [pushToast]
+    [documents, pushToast, saveDocument]
   );
 
   const duplicateDocument = useCallback(
-    (docId: string): SRSDocument | null => {
+    async (docId: string): Promise<SRSDocument | null> => {
       const source = documents.find((d) => d.id === docId);
       if (!source) return null;
       const now = new Date().toISOString();
@@ -384,6 +489,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           tables: s.tables.map((t) => ({ ...t, id: makeId('tbl') })),
         })),
       };
+      try {
+        await queueDocumentWrite(() => createSrsDocument(copy));
+      } catch (error) {
+        reportDocumentError('Could not duplicate document', error);
+        return null;
+      }
       setDocuments((prev) => [copy, ...prev]);
       addActivity({
         type: 'duplicated',
@@ -394,23 +505,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pushToast({ type: 'success', title: 'Document duplicated' });
       return copy;
     },
-    [addActivity, documents, pushToast]
+    [addActivity, documents, pushToast, reportDocumentError]
   );
 
   const deleteDocument = useCallback(
-    (docId: string) => {
+    async (docId: string): Promise<boolean> => {
       const target = documents.find((d) => d.id === docId);
+      try {
+        await queueDocumentWrite(() => deleteSrsDocument(docId));
+      } catch (error) {
+        reportDocumentError('Could not delete document', error);
+        return false;
+      }
       setDocuments((prev) => prev.filter((d) => d.id !== docId));
       if (target) {
         addActivity({
           type: 'deleted',
           title: `Deleted ${target.projectName} SRS`,
-          detail: 'Removed from local workspace',
+          detail: 'Removed from workspace',
         });
       }
       pushToast({ type: 'info', title: 'Document deleted' });
+      return true;
     },
-    [addActivity, documents, pushToast]
+    [addActivity, documents, pushToast, reportDocumentError]
   );
 
   const recordExport = useCallback(
@@ -434,11 +552,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const resetDemoWorkspace = useCallback(() => {
     clearAllDemoData();
+    setLocalDocuments([]);
     setProjects([]);
-    setDocuments([]);
     setActivities([]);
     setActiveProjectIdState('');
-    pushToast({ type: 'info', title: 'All workspace data cleared' });
+    pushToast({ type: 'info', title: 'Local workspace data cleared' });
   }, [pushToast]);
 
   const activeProject = projects.find((p) => p.id === activeProjectId) || projects[0] || null;
@@ -449,6 +567,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         user,
         projects,
         documents,
+        documentsLoading,
+        documentsError,
+        documentGenerating,
+        pendingLocalDocuments: pendingLocalDocuments.length,
+        importingDocuments,
+        importLocalDocuments,
+        reloadDocuments,
+        fetchDocument,
         activities,
         settings,
         activeProjectId,

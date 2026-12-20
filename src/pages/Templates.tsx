@@ -7,7 +7,7 @@ import { SRS_TEMPLATES } from '../data/templates';
 import type { TemplateItem } from '../types/srs';
 
 export default function Templates() {
-  const { user, upsertProject, generateDocumentFromProject, pushToast } = useApp();
+  const { user, upsertProject, generateDocumentFromProject, documentGenerating, pushToast } = useApp();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
@@ -37,10 +37,10 @@ export default function Templates() {
     navigate(`/projects/new?projectId=${encodeURIComponent(project.id)}`);
   };
 
-  const generateDirectly = (tpl: TemplateItem) => {
+  const generateDirectly = async (tpl: TemplateItem) => {
     const project = tpl.buildProject(user?.name || 'Project Owner');
-    const doc = generateDocumentFromProject(project);
-    navigate(`/documents/${doc.id}`);
+    const doc = await generateDocumentFromProject(project);
+    if (doc) navigate(`/documents/${doc.id}`);
   };
 
   return (
@@ -119,6 +119,7 @@ export default function Templates() {
                 <button
                   type="button"
                   onClick={() => generateDirectly(tpl)}
+                  disabled={documentGenerating}
                   className="inline-flex items-center gap-1 rounded-xl border border-[#EBEAE6] bg-white px-3.5 py-2 text-xs font-medium text-[#09192F] transition-colors hover:bg-[#F3F2EE] whitespace-nowrap dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
                 >
                   <span>Use</span>

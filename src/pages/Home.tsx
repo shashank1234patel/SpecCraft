@@ -63,7 +63,7 @@ const FEATURES = [
   },
   {
     title: 'Editable preview',
-    description: 'Edit, reorder sections, undo/redo, and auto-save locally.',
+    description: 'Edit, reorder sections, undo/redo, and auto-save documents.',
     icon: ListChecks,
     tone: 'neutral' as const,
   },

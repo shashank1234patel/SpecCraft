@@ -22,7 +22,7 @@ import type { SRSDocument } from '../types/srs';
 import { formatShortDate } from '../utils/formatDate';
 
 export default function Dashboard() {
-  const { user, projects, documents, settings, deleteDocument, recordExport, pushToast } = useApp();
+  const { user, projects, documents, documentsLoading, documentsError, reloadDocuments, settings, deleteDocument, recordExport, pushToast } = useApp();
   const navigate = useNavigate();
   const [docToDelete, setDocToDelete] = useState<SRSDocument | null>(null);
 
@@ -59,10 +59,10 @@ export default function Dashboard() {
     >
       {/* Minimal KPI row */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="Workspace overview">
-        <StatCard label="Total Documents" value={documents.length} icon={FileText} />
+        <StatCard label="Total Documents" value={documentsLoading || documentsError ? '—' : documents.length} icon={FileText} />
         <StatCard label="Projects" value={projects.length} icon={FolderKanban} />
-        <StatCard label="Completed" value={completedCount} icon={CheckCircle2} />
-        <StatCard label="Drafts" value={draftCount} icon={Clock} />
+        <StatCard label="Completed" value={documentsLoading || documentsError ? '—' : completedCount} icon={CheckCircle2} />
+        <StatCard label="Drafts" value={documentsLoading || documentsError ? '—' : draftCount} icon={Clock} />
       </section>
 
       {/* Clean visual starter cards — descriptions reveal smoothly on hover or touch */}
@@ -160,7 +160,12 @@ export default function Dashboard() {
           )}
         </div>
 
-        {recentDocs.length === 0 ? (
+        {documentsLoading || documentsError ? (
+          <div role="status" className="rounded-xl border border-dashed border-[#D7D5CE] px-6 py-8 text-center dark:border-slate-500/75">
+            <p className="text-sm text-[#5B6472] dark:text-slate-300">{documentsError || 'Loading documents...'}</p>
+            {documentsError && <button type="button" onClick={reloadDocuments} className="mt-3 text-xs font-semibold text-[#09192F] dark:text-amber-300">Retry</button>}
+          </div>
+        ) : recentDocs.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#D7D5CE] px-6 py-12 text-center dark:border-slate-500/75">
             <p className="text-sm font-semibold text-[#09192F] dark:text-slate-100">No documents yet</p>
             <p className="mt-1 text-xs text-[#5B6472] dark:text-slate-400">

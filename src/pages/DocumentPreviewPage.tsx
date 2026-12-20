@@ -15,7 +15,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EditorSectionSidebar } from '../components/EditorSectionSidebar';
@@ -29,23 +29,26 @@ import { makeId } from '../utils/formatDate';
 export default function DocumentPreviewPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { documents, projects, settings, saveDocument, recordExport, pushToast } = useApp();
-
-  const sourceDoc = documents.find((d) => d.id === id) || null;
-  const linkedProject = sourceDoc ? projects.find((p) => p.id === sourceDoc.projectId) || null : null;
-
-  const [doc, setDoc] = useState<SRSDocument | null>(sourceDoc ? structuredClone(sourceDoc) : null);
+  const { projects, settings, fetchDocument, saveDocument, recordExport, pushToast } = useApp();
+  const [doc, setDoc] = useState<SRSDocument | null>(null);
+  const linkedProject = doc ? projects.find((p) => p.id === doc.projectId) || null : null;
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [history, setHistory] = useState<SRSDocument[]>([]);
   const [future, setFuture] = useState<SRSDocument[]>([]);
   const [mode, setMode] = useState<'preview' | 'edit'>('edit');
-  const [selectedSectionId, setSelectedSectionId] = useState<string>(
-    sourceDoc?.sections[0]?.id || ''
-  );
+  const [selectedSectionId, setSelectedSectionId] = useState('');
 
   // Save state tracking
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'dirty'>('saved');
-  const [lastSaved, setLastSaved] = useState<string>(sourceDoc?.updatedAt || '');
+  const [lastSaved, setLastSaved] = useState('');
   const isDirtyRef = useRef(false);
+  const revisionRef = useRef(0);
+  const latestDocRef = useRef<SRSDocument | null>(null);
+  const autoSaveRef = useRef(settings.autoSaveEnabled);
+  latestDocRef.current = doc;
+  autoSaveRef.current = settings.autoSaveEnabled;
 
   // Collapsible sidebars (desktop) + slide-out drawers (mobile)
   const [leftOpenDesktop, setLeftOpenDesktop] = useState(true);
@@ -61,33 +64,61 @@ export default function DocumentPreviewPage() {
 
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Load document when route id changes
+  // Fetch the selected document, including when opened by a direct link.
   useEffect(() => {
-    if (sourceDoc && (!doc || doc.id !== sourceDoc.id)) {
-      const cloned = structuredClone(sourceDoc);
-      setDoc(cloned);
-      setHistory([]);
-      setFuture([]);
-      setSelectedSectionId(cloned.sections[0]?.id || '');
-      setLastSaved(cloned.updatedAt);
-      setSaveState('saved');
-      isDirtyRef.current = false;
+    let cancelled = false;
+    setDoc(null);
+    setLoading(true);
+    setLoadError(null);
+    setHistory([]);
+    setFuture([]);
+    setSaveState('saved');
+    isDirtyRef.current = false;
+    revisionRef.current += 1;
+    if (id) {
+      fetchDocument(id).then((saved) => {
+        if (cancelled || !saved) return;
+        const cloned = structuredClone(saved);
+        setDoc(cloned);
+        setSelectedSectionId(cloned.sections[0]?.id || '');
+        setLastSaved(cloned.updatedAt);
+      }).catch((error: unknown) => {
+        if (!cancelled) setLoadError(error instanceof Error ? error.message : 'Unable to load document.');
+      }).finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    } else {
+      setLoading(false);
     }
-  }, [sourceDoc?.id]);
+    return () => {
+      cancelled = true;
+      if (autoSaveRef.current && isDirtyRef.current && latestDocRef.current && latestDocRef.current.id === id) {
+        void saveDocument(latestDocRef.current);
+      }
+    };
+  }, [id, loadAttempt, fetchDocument, saveDocument]);
+
+  const persistDocument = useCallback(async (snapshot: SRSDocument, logActivity = false) => {
+    const revision = revisionRef.current;
+    setSaveState('saving');
+    const saved = await saveDocument(snapshot, logActivity);
+    if (revision === revisionRef.current) {
+      setSaveState(saved ? 'saved' : 'dirty');
+      isDirtyRef.current = !saved;
+      if (saved) setLastSaved(new Date().toISOString());
+    }
+    return saved;
+  }, [saveDocument]);
 
   // Debounced auto-save without losing edits on section switches
   useEffect(() => {
     if (!doc || !settings.autoSaveEnabled || !isDirtyRef.current) return;
     setSaveState('saving');
     const timer = window.setTimeout(() => {
-      saveDocument(doc, false);
-      const now = new Date().toISOString();
-      setLastSaved(now);
-      setSaveState('saved');
-      isDirtyRef.current = false;
+      void persistDocument(doc);
     }, 550);
     return () => window.clearTimeout(timer);
-  }, [doc, settings.autoSaveEnabled, saveDocument]);
+  }, [doc, settings.autoSaveEnabled, persistDocument]);
 
   // Ensure scroll top resets smoothly when switching active section
   useEffect(() => {
@@ -100,10 +131,16 @@ export default function DocumentPreviewPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7F7F5] p-6 dark:bg-[#1E293B]">
         <div className="max-w-sm rounded-2xl border border-dashed border-[#D7D5CE] bg-white p-10 text-center dark:border-slate-500/75 dark:bg-[#2A374C]">
-          <p className="text-sm font-semibold text-[#09192F] dark:text-white">Document not found</p>
-          <p className="mt-1 text-xs text-[#5B6472] dark:text-slate-400">
-            Select a saved document from your library.
+          <p className="text-sm font-semibold text-[#09192F] dark:text-white">
+            {loading ? 'Loading document...' : loadError ? 'Could not load document' : 'Document not found'}
           </p>
+          <p className="mt-1 text-xs text-[#5B6472] dark:text-slate-400">
+            {loadError || (loading ? 'Retrieving your saved document.' : 'Select a saved document from your library.')}
+          </p>
+          {loadError && (
+            <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+              className="mt-4 text-xs font-semibold text-[#09192F] dark:text-amber-300">Retry</button>
+          )}
           <Link
             to="/documents"
             className="mt-5 inline-flex rounded-xl bg-[#09192F] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
@@ -116,6 +153,7 @@ export default function DocumentPreviewPage() {
   }
 
   const commitChange = (updater: (current: SRSDocument) => SRSDocument) => {
+    revisionRef.current += 1;
     isDirtyRef.current = true;
     setSaveState(settings.autoSaveEnabled ? 'saving' : 'dirty');
     setHistory((h) => [...h.slice(-19), structuredClone(doc)]);
@@ -126,6 +164,8 @@ export default function DocumentPreviewPage() {
   const handleUndo = () => {
     if (history.length === 0) return;
     const previous = history[history.length - 1];
+    revisionRef.current += 1;
+    setSaveState(settings.autoSaveEnabled ? 'saving' : 'dirty');
     isDirtyRef.current = true;
     setFuture((f) => [structuredClone(doc), ...f.slice(0, 19)]);
     setHistory((h) => h.slice(0, -1));
@@ -135,6 +175,8 @@ export default function DocumentPreviewPage() {
   const handleRedo = () => {
     if (future.length === 0) return;
     const next = future[0];
+    revisionRef.current += 1;
+    setSaveState(settings.autoSaveEnabled ? 'saving' : 'dirty');
     isDirtyRef.current = true;
     setHistory((h) => [...h.slice(-19), structuredClone(doc)]);
     setFuture((f) => f.slice(1));
@@ -160,10 +202,7 @@ export default function DocumentPreviewPage() {
   const handleSelectSection = (sectionId: string) => {
     if (sectionId === selectedSectionId) return;
     if (isDirtyRef.current && doc) {
-      saveDocument(doc, false);
-      setLastSaved(new Date().toISOString());
-      setSaveState('saved');
-      isDirtyRef.current = false;
+      void persistDocument(doc);
     }
     setSelectedSectionId(sectionId);
   };
@@ -345,12 +384,8 @@ export default function DocumentPreviewPage() {
     }
   };
 
-  const handleManualSave = () => {
-    saveDocument(doc, true);
-    setLastSaved(new Date().toISOString());
-    setSaveState('saved');
-    isDirtyRef.current = false;
-    pushToast({ type: 'success', title: 'Document saved' });
+  const handleManualSave = async () => {
+    if (await persistDocument(doc, true)) pushToast({ type: 'success', title: 'Document saved' });
   };
 
   return (

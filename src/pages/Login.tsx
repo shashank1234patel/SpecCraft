@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useApp } from '../context/AppContext';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 const HIGHLIGHTS = [
   'Make your work easier and organized with SpecCraft',
@@ -51,7 +52,12 @@ export default function Login() {
       await loginDemo({ email: email.trim(), name: inferredName, password });
       navigate(from, { replace: true });
     } catch (authError) {
-      setError(authError instanceof Error ? authError.message : 'Unable to sign in.');
+      const message = authError instanceof Error ? authError.message : 'Unable to sign in.';
+      setError(
+        isSupabaseConfigured() && /invalid login credentials/i.test(message)
+          ? 'No Supabase account matches this email and password. If you used the old demo login, create an account first. Otherwise use Forgot Password.'
+          : message
+      );
     } finally {
       setSubmitting(false);
     }

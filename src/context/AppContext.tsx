@@ -65,6 +65,7 @@ interface AppContextValue {
   serverAIConfigured: boolean;
   toasts: ToastMessage[];
   loginDemo: (payload?: { name?: string; email?: string; organization?: string; role?: string; password?: string }) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
   signupDemo: (payload: { name: string; email: string; organization?: string; role?: string; password?: string }) => Promise<boolean>;
   logoutDemo: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
@@ -345,6 +346,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [pushToast]
   );
+
+  const loginWithGoogle = useCallback(async () => {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Google sign-in needs the Supabase URL and publishable key to be configured.');
+    }
+    const { error } = await getSupabaseClient().auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) throw error;
+  }, []);
 
   const logoutDemo = useCallback(async () => {
     if (isSupabaseConfigured() && user && !user.isDemo) {
@@ -812,6 +824,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         serverAIConfigured,
         toasts,
         loginDemo,
+        loginWithGoogle,
         signupDemo,
         logoutDemo,
         sendPasswordReset,

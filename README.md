@@ -28,7 +28,7 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
-Document cloud storage uses Supabase email/password authentication. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, enable email signups in Supabase Auth, and add the production site URL to the Auth redirect URL allowlist. Run [`supabase/migrations/20261222000100_secure_srs_documents.sql`](supabase/migrations/20261222000100_secure_srs_documents.sql) in the Supabase SQL Editor. The migration creates or updates `srs_documents` and restricts each row to its authenticated owner with RLS.
+Document cloud storage uses Supabase Auth. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Enable email signups and the Google provider in Supabase Auth. For Google, add the OAuth client ID and secret from Google Cloud, and register the Supabase callback URL shown in the provider settings with Google. Add the production site URL to Supabase's Auth redirect URL allowlist. Run [`supabase/migrations/20261222000100_secure_srs_documents.sql`](supabase/migrations/20261222000100_secure_srs_documents.sql) in the Supabase SQL Editor. The migration creates or updates `srs_documents` and restricts each row to its authenticated owner with RLS.
 
 SRS documents are stored in Supabase and backed up in the current browser. Existing browser-local documents can be imported from the Documents page after signing in. Ownerless rows created before the migration are not exposed to users; import any remaining local copies after sign-in. If Supabase is unavailable, new documents remain available in that browser and the app reports the save failure.
 

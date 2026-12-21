@@ -411,13 +411,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const fetchDocument = useCallback(async (id: string): Promise<SRSDocument | null> => {
     await documentWrites;
+    const local = () => localDocumentsRef.current.find((item) => item.id === id) ?? null;
     try {
       const doc = await fetchSrsDocument(id);
       if (doc) setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== id)]);
-      return doc;
+      // Supabase can return no row without an error when RLS hides the document.
+      // Generated documents saved in browser storage must still open in that case.
+      return doc ?? local();
     } catch (error) {
-      const local = localDocumentsRef.current.find((item) => item.id === id);
-      if (local) return local;
+      const localDocument = local();
+      if (localDocument) return localDocument;
       throw error;
     }
   }, []);

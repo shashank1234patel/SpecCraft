@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { useApp } from '../context/AppContext';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 export default function Signup() {
   const { signupDemo } = useApp();
@@ -15,8 +16,9 @@ export default function Signup() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (name.trim().length < 2) {
@@ -31,8 +33,15 @@ export default function Signup() {
       setError('Password must be at least 6 characters.');
       return;
     }
-    signupDemo({ name, email, organization });
-    navigate(from, { replace: true });
+    setSubmitting(true);
+    try {
+      const signedIn = await signupDemo({ name, email, organization, password });
+      if (signedIn) navigate(from, { replace: true });
+    } catch (authError) {
+      setError(authError instanceof Error ? authError.message : 'Unable to create your account.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -44,7 +53,9 @@ export default function Signup() {
             Create account
           </h1>
           <p className="mt-1.5 text-sm text-[#5B6472] dark:text-slate-400">
-            Demo account saved locally in this browser.
+            {isSupabaseConfigured()
+              ? 'Create an account to save your documents securely.'
+              : 'Demo account saved locally in this browser.'}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
@@ -118,9 +129,10 @@ export default function Signup() {
 
             <button
               type="submit"
+              disabled={submitting}
               className="w-full rounded-full bg-[#09192F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
             >
-              Create Account
+              {submitting ? 'Creating account…' : 'Create Account'}
             </button>
           </form>
 

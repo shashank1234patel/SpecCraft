@@ -17,6 +17,7 @@ test('SRS document operations use the configured table', async () => {
     assert.equal(url.origin, 'https://example.supabase.co');
     assert.equal(url.pathname, '/rest/v1/srs_documents');
     const id = url.searchParams.get('id')?.replace(/^eq\./, '');
+    const userId = url.searchParams.get('user_id')?.replace(/^eq\./, '');
     const respond = (body, headers = {}, status = 200) => new Response(JSON.stringify(body), {
       status,
       headers: { 'Content-Type': 'application/json', ...headers },
@@ -40,7 +41,7 @@ test('SRS document operations use the configured table', async () => {
       return respond({ id });
     }
     if (request.method === 'GET') {
-      const selected = id ? (rows.has(id) ? [rows.get(id)] : []) : [...rows.values()];
+      const selected = [...rows.values()].filter((row) => row.user_id === userId && (!id || row.id === id));
       const offset = Number(url.searchParams.get('offset') || 0);
       const limit = Math.min(2, Number(url.searchParams.get('limit') || 2));
       const page = selected.slice(offset, offset + limit);
@@ -60,19 +61,20 @@ test('SRS document operations use the configured table', async () => {
       version: '1.0', author: 'Example', status: 'Draft', sections: [], warnings: [],
       completenessScore: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
     };
-    assert.deepEqual(await service.createSrsDocument(document), document);
-    assert.deepEqual(await service.fetchSrsDocuments(), [document]);
-    assert.deepEqual(await service.fetchSrsDocument(document.id), document);
+    const userId = 'user_test';
+    assert.deepEqual(await service.createSrsDocument(document, userId), document);
+    assert.deepEqual(await service.fetchSrsDocuments(userId), [document]);
+    assert.deepEqual(await service.fetchSrsDocument(document.id, userId), document);
     const updated = { ...document, status: 'Completed' };
-    assert.deepEqual(await service.updateSrsDocument(updated), updated);
-    assert.deepEqual(await service.fetchSrsDocument(document.id), updated);
-    await service.deleteSrsDocument(document.id);
-    assert.equal(await service.fetchSrsDocument(document.id), null);
-    assert.deepEqual(await service.fetchSrsDocuments(), []);
-    for (const id of ['doc_1', 'doc_2', 'doc_3']) await service.createSrsDocument({ ...document, id });
-    assert.equal((await service.fetchSrsDocuments()).length, 3);
+    assert.deepEqual(await service.updateSrsDocument(updated, userId), updated);
+    assert.deepEqual(await service.fetchSrsDocument(document.id, userId), updated);
+    await service.deleteSrsDocument(document.id, userId);
+    assert.equal(await service.fetchSrsDocument(document.id, userId), null);
+    assert.deepEqual(await service.fetchSrsDocuments(userId), []);
+    for (const id of ['doc_1', 'doc_2', 'doc_3']) await service.createSrsDocument({ ...document, id }, userId);
+    assert.equal((await service.fetchSrsDocuments(userId)).length, 3);
     failNext = true;
-    await assert.rejects(service.fetchSrsDocuments(), /Example database error/);
+    await assert.rejects(service.fetchSrsDocuments(userId), /Example database error/);
   } finally {
     await server?.close();
     globalThis.fetch = originalFetch;

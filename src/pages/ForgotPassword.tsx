@@ -2,20 +2,32 @@ import { CheckCircle2 } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
+import { useApp } from '../context/AppContext';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 export default function ForgotPassword() {
+  const { sendPasswordReset } = useApp();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError('Please enter a valid email address.');
       return;
     }
-    setSubmitted(true);
+    setSending(true);
+    try {
+      await sendPasswordReset(email);
+      setSubmitted(true);
+    } catch (resetError) {
+      setError(resetError instanceof Error ? resetError.message : 'Unable to send the reset email.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -28,9 +40,13 @@ export default function ForgotPassword() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#E5F6E9] text-[#2B7A3E] dark:bg-emerald-900/40 dark:text-emerald-400">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
-              <h1 className="mt-4 text-xl font-bold text-[#09192F] dark:text-white">Reset simulated</h1>
+              <h1 className="mt-4 text-xl font-bold text-[#09192F] dark:text-white">
+                {isSupabaseConfigured() ? 'Check your email' : 'Reset simulated'}
+              </h1>
               <p className="mt-2 text-sm text-[#5B6472] dark:text-slate-400">
-                No emails are sent in demo mode. Sign in with <strong className="font-semibold text-[#09192F] dark:text-slate-100">{email}</strong> using any 6+ character password.
+                {isSupabaseConfigured()
+                  ? <>If an account exists for <strong className="font-semibold text-[#09192F] dark:text-slate-100">{email}</strong>, Supabase sent a password reset link.</>
+                  : <>Demo mode does not send reset emails for <strong className="font-semibold text-[#09192F] dark:text-slate-100">{email}</strong>.</>}
               </p>
               <Link
                 to="/login"
@@ -65,9 +81,10 @@ export default function ForgotPassword() {
                 {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
                 <button
                   type="submit"
+                  disabled={sending}
                   className="w-full rounded-full bg-[#09192F] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
                 >
-                  Continue
+                  {sending ? 'Sending…' : 'Continue'}
                 </button>
               </form>
 

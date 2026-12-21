@@ -35,6 +35,8 @@ import {
 import { checkServerAIStatus } from '../services/aiService';
 import { makeId, todayIsoDate } from '../utils/formatDate';
 import { generateSRSDocument } from '../utils/generateSRS';
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 export interface ToastMessage {
   id: string;
@@ -45,6 +47,7 @@ export interface ToastMessage {
 
 interface AppContextValue {
   user: UserProfile | null;
+  authLoading: boolean;
   projects: ProjectData[];
   documents: SRSDocument[];
   documentsLoading: boolean;
@@ -61,9 +64,11 @@ interface AppContextValue {
   activeProject: ProjectData | null;
   serverAIConfigured: boolean;
   toasts: ToastMessage[];
-  loginDemo: (payload?: { name?: string; email?: string; organization?: string; role?: string }) => void;
-  signupDemo: (payload: { name: string; email: string; organization?: string; role?: string }) => void;
-  logoutDemo: () => void;
+  loginDemo: (payload?: { name?: string; email?: string; organization?: string; role?: string; password?: string }) => Promise<void>;
+  signupDemo: (payload: { name: string; email: string; organization?: string; role?: string; password?: string }) => Promise<boolean>;
+  logoutDemo: () => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
+  completePasswordReset: (password: string) => Promise<void>;
   updateProfile: (updates: Partial<Pick<UserProfile, 'name' | 'email' | 'role' | 'organization'>>) => void;
   setTheme: (theme: ThemeMode) => void;
   updateSettings: (updates: Partial<UserSettings>) => void;
@@ -96,10 +101,24 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unable to access saved documents.';
 }
 
+function userProfileFromSupabase(authUser: SupabaseUser, current?: UserProfile | null): UserProfile {
+  const metadata = authUser.user_metadata ?? {};
+  return {
+    id: authUser.id,
+    name: String(metadata.full_name || current?.name || authUser.email?.split('@')[0] || 'SpecCraft User'),
+    email: authUser.email || current?.email || '',
+    role: String(metadata.role || current?.role || 'Product Builder'),
+    organization: String(metadata.organization || current?.organization || 'Independent Team'),
+    isDemo: false,
+    createdAt: authUser.created_at,
+  };
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   ensureInitialSeed();
 
   const [user, setUser] = useState<UserProfile | null>(() => loadUser());
+  const [authLoading, setAuthLoading] = useState(() => isSupabaseConfigured());
   const [projects, setProjects] = useState<ProjectData[]>(() => loadProjects());
   const [documents, setDocuments] = useState<SRSDocument[]>([]);
   const [localDocuments, setLocalDocuments] = useState<SRSDocument[]>(() => loadDocuments());
@@ -122,6 +141,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   });
   const [serverAIConfigured, setServerAIConfigured] = useState<boolean>(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const remoteUserId = user && !user.isDemo && isSupabaseConfigured() ? user.id : null;
 
   const pushToast = useCallback((toast: Omit<ToastMessage, 'id'>) => {
     const id = makeId('toast');
@@ -134,6 +154,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      setAuthLoading(false);
+      return;
+    }
+    let active = true;
+    const supabase = getSupabaseClient();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      const nextUser = session?.user ? userProfileFromSupabase(session.user, loadUser()) : null;
+      setUser(nextUser);
+      saveUser(nextUser);
+      setAuthLoading(false);
+    });
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) throw error;
+      if (!active) return;
+      const nextUser = data.session?.user ? userProfileFromSupabase(data.session.user, loadUser()) : null;
+      setUser(nextUser);
+      saveUser(nextUser);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setUser(null);
+      saveUser(null);
+      pushToast({ type: 'error', title: 'Could not restore Supabase session', description: errorMessage(error) });
+    }).finally(() => {
+      if (active) setAuthLoading(false);
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [pushToast]);
 
   // Apply light/dark class on <html>
   useEffect(() => {
@@ -162,19 +216,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [projects]);
 
   const reloadDocuments = useCallback(() => setDocumentLoadVersion((version) => version + 1), []);
-  const userId = user?.id;
   useEffect(() => {
     let cancelled = false;
-    if (!userId) {
+    if (authLoading) {
+      setDocumentsLoading(true);
+      return;
+    }
+    if (!remoteUserId) {
       remoteDocumentIdsRef.current.clear();
-      setDocuments([]);
+      setDocuments(localDocumentsRef.current);
       setDocumentsLoading(false);
       setDocumentsError(null);
       return;
     }
     setDocumentsLoading(true);
     setDocumentsError(null);
-    documentWrites.then(fetchSrsDocuments).then((saved) => {
+    documentWrites.then(() => fetchSrsDocuments(remoteUserId)).then((saved) => {
       if (!cancelled) {
         remoteDocumentIdsRef.current = new Set(saved.map((doc) => doc.id));
         const localOnly = localDocumentsRef.current.filter((doc) => !remoteDocumentIdsRef.current.has(doc.id));
@@ -192,7 +249,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!cancelled) setDocumentsLoading(false);
     });
     return () => { cancelled = true; };
-  }, [userId, documentLoadVersion]);
+  }, [authLoading, documentLoadVersion, remoteUserId]);
 
   useEffect(() => {
     saveActivities(activities);
@@ -210,7 +267,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const loginDemo = useCallback(
-    (payload?: { name?: string; email?: string; organization?: string; role?: string }) => {
+    async (payload?: { name?: string; email?: string; organization?: string; role?: string; password?: string }) => {
+      if (isSupabaseConfigured()) {
+        const { data, error } = await getSupabaseClient().auth.signInWithPassword({
+          email: payload?.email?.trim() || '',
+          password: payload?.password || '',
+        });
+        if (error) throw error;
+        const nextUser = userProfileFromSupabase(data.user, loadUser());
+        setUser(nextUser);
+        saveUser(nextUser);
+        pushToast({ type: 'success', title: `Signed in as ${nextUser.name}` });
+        return;
+      }
       const nextUser: UserProfile = {
         ...DEMO_USER,
         name: payload?.name?.trim() || DEMO_USER.name,
@@ -227,7 +296,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signupDemo = useCallback(
-    (payload: { name: string; email: string; organization?: string; role?: string }) => {
+    async (payload: { name: string; email: string; organization?: string; role?: string; password?: string }) => {
+      if (isSupabaseConfigured()) {
+        const { data, error } = await getSupabaseClient().auth.signUp({
+          email: payload.email.trim(),
+          password: payload.password || '',
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: {
+              full_name: payload.name.trim(),
+              organization: payload.organization?.trim() || 'Independent Team',
+              role: payload.role?.trim() || 'Product Builder',
+            },
+          },
+        });
+        if (error) throw error;
+        if (!data.session || !data.user) {
+          pushToast({
+            type: 'info',
+            title: 'Confirm your email',
+            description: 'Open the confirmation email, then sign in to save SRS documents to your account.',
+          });
+          return false;
+        }
+        const nextUser = userProfileFromSupabase(data.user);
+        setUser(nextUser);
+        saveUser(nextUser);
+        pushToast({ type: 'success', title: 'Account created', description: 'Your SRS documents will be saved to your account.' });
+        return true;
+      }
       const nextUser: UserProfile = {
         id: makeId('usr'),
         name: payload.name.trim(),
@@ -244,15 +341,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         title: 'Demo account created',
         description: 'Your projects are saved locally in this browser.',
       });
+      return true;
     },
     [pushToast]
   );
 
-  const logoutDemo = useCallback(() => {
+  const logoutDemo = useCallback(async () => {
+    if (isSupabaseConfigured() && user && !user.isDemo) {
+      const { error } = await getSupabaseClient().auth.signOut();
+      if (error) pushToast({ type: 'error', title: 'Could not sign out', description: error.message });
+    }
     setUser(null);
     saveUser(null);
     pushToast({ type: 'info', title: 'Signed out', description: 'Your saved documents remain available.' });
-  }, [pushToast]);
+  }, [pushToast, user]);
+
+  const sendPasswordReset = useCallback(async (email: string) => {
+    if (!isSupabaseConfigured()) return;
+    const { error } = await getSupabaseClient().auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) throw error;
+  }, []);
+
+  const completePasswordReset = useCallback(async (password: string) => {
+    if (!isSupabaseConfigured()) throw new Error('Password reset is unavailable in demo mode.');
+    const { error } = await getSupabaseClient().auth.updateUser({ password });
+    if (error) throw error;
+  }, []);
 
   const updateProfile = useCallback(
     (updates: Partial<Pick<UserProfile, 'name' | 'email' | 'role' | 'organization'>>) => {
@@ -260,6 +376,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const base = prev || DEMO_USER;
         const updated = { ...base, ...updates };
         saveUser(updated);
+        if (isSupabaseConfigured() && !updated.isDemo) {
+          void getSupabaseClient().auth.updateUser({
+            email: updates.email,
+            data: { full_name: updated.name, role: updated.role, organization: updated.organization },
+          }).then(({ error }) => {
+            if (error) pushToast({ type: 'error', title: 'Could not sync profile', description: error.message });
+          });
+        }
         return updated;
       });
       pushToast({ type: 'success', title: 'Profile updated' });
@@ -396,6 +520,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const pendingLocalDocuments = localDocuments.filter((local) => !remoteDocumentIdsRef.current.has(local.id));
   const importLocalDocuments = useCallback(async () => {
     if (importingRef.current || documentsLoading || documentsError) return;
+    if (!remoteUserId) {
+      pushToast({ type: 'warning', title: 'Sign in to Supabase to sync documents' });
+      return;
+    }
     const pending = localDocuments.filter((local) => !remoteDocumentIdsRef.current.has(local.id));
     if (!pending.length) return;
     importingRef.current = true;
@@ -403,7 +531,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let imported = 0;
     try {
       for (const doc of pending) {
-        await queueDocumentWrite(() => createSrsDocument(doc));
+        await queueDocumentWrite(() => createSrsDocument(doc, remoteUserId));
         remoteDocumentIdsRef.current.add(doc.id);
         setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== doc.id)]);
         imported += 1;
@@ -415,13 +543,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       importingRef.current = false;
       setImportingDocuments(false);
     }
-  }, [documentsError, documentsLoading, localDocuments, pushToast, reportDocumentError]);
+  }, [documentsError, documentsLoading, localDocuments, pushToast, remoteUserId, reportDocumentError]);
 
   const fetchDocument = useCallback(async (id: string): Promise<SRSDocument | null> => {
     await documentWrites;
     const local = () => localDocumentsRef.current.find((item) => item.id === id) ?? null;
+    if (!remoteUserId) return local();
     try {
-      const doc = await fetchSrsDocument(id);
+      const doc = await fetchSrsDocument(id, remoteUserId);
       if (doc) {
         remoteDocumentIdsRef.current.add(doc.id);
         saveDocumentLocally(doc);
@@ -434,7 +563,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (localDocument) return localDocument;
       throw error;
     }
-  }, [saveDocumentLocally]);
+  }, [remoteUserId, saveDocumentLocally]);
 
   const generateDocumentFromProject = useCallback(
     async (project: ProjectData): Promise<SRSDocument | null> => {
@@ -450,7 +579,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         let savedLocally = false;
         let remoteSaveError: unknown;
         try {
-          await queueDocumentWrite(() => createSrsDocument(doc));
+          if (!remoteUserId) throw new Error('Sign in with a Supabase account to sync this document.');
+          await queueDocumentWrite(() => createSrsDocument(doc, remoteUserId));
         } catch (error) {
           savedLocally = true;
           remoteSaveError = error;
@@ -481,14 +611,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setDocumentGenerating(false);
       }
     },
-    [addActivity, pushToast, reportDocumentError, saveDocumentLocally, settings.includeMissingNotes, settings.includeToc, upsertProject]
+    [addActivity, pushToast, remoteUserId, reportDocumentError, saveDocumentLocally, settings.includeMissingNotes, settings.includeToc, upsertProject]
   );
 
   const saveDocument = useCallback(
     async (doc: SRSDocument, logActivity = false): Promise<boolean> => {
       const updated = { ...doc, updatedAt: new Date().toISOString() };
+      if (!remoteUserId) {
+        saveDocumentLocally(updated);
+        if (logActivity) {
+          addActivity({
+            type: 'edited',
+            documentId: updated.id,
+            title: `Updated ${updated.projectName} SRS`,
+            detail: `Version ${updated.version} · ${updated.status}`,
+          });
+        }
+        return true;
+      }
       try {
-        await queueDocumentWrite(() => updateSrsDocument(updated));
+        await queueDocumentWrite(() => updateSrsDocument(updated, remoteUserId));
       } catch (error) {
         const alreadyLocal = localDocumentsRef.current.some((item) => item.id === updated.id);
         saveDocumentLocally(updated);
@@ -521,7 +663,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       return true;
     },
-    [addActivity, pushToast, reportDocumentError, saveDocumentLocally]
+    [addActivity, pushToast, remoteUserId, reportDocumentError, saveDocumentLocally]
   );
 
   const updateDocumentStatus = useCallback(
@@ -554,7 +696,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         })),
       };
       try {
-        await queueDocumentWrite(() => createSrsDocument(copy));
+        if (!remoteUserId) throw new Error('Sign in with a Supabase account to sync documents.');
+        await queueDocumentWrite(() => createSrsDocument(copy, remoteUserId));
         remoteDocumentIdsRef.current.add(copy.id);
       } catch (error) {
         pushToast({
@@ -573,14 +716,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pushToast({ type: 'success', title: 'Document duplicated' });
       return copy;
     },
-    [addActivity, documents, pushToast, reportDocumentError, saveDocumentLocally]
+    [addActivity, documents, pushToast, remoteUserId, reportDocumentError, saveDocumentLocally]
   );
 
   const deleteDocument = useCallback(
     async (docId: string): Promise<boolean> => {
       const target = documents.find((d) => d.id === docId);
+      if (!remoteUserId) {
+        removeLocalDocument(docId);
+        pushToast({ type: 'info', title: 'Document deleted from this browser' });
+        return true;
+      }
       try {
-        await queueDocumentWrite(() => deleteSrsDocument(docId));
+        await queueDocumentWrite(() => deleteSrsDocument(docId, remoteUserId));
       } catch (error) {
         if (!localDocumentsRef.current.some((item) => item.id === docId)) {
           reportDocumentError('Could not delete document', error);
@@ -607,7 +755,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pushToast({ type: 'info', title: 'Document deleted' });
       return true;
     },
-    [addActivity, documents, pushToast, removeLocalDocument, reportDocumentError]
+    [addActivity, documents, pushToast, remoteUserId, removeLocalDocument, reportDocumentError]
   );
 
   const recordExport = useCallback(
@@ -646,6 +794,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider
       value={{
         user,
+        authLoading,
         projects,
         documents,
         documentsLoading,
@@ -665,6 +814,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         loginDemo,
         signupDemo,
         logoutDemo,
+        sendPasswordReset,
+        completePasswordReset,
         updateProfile,
         setTheme,
         updateSettings,

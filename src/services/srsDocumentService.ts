@@ -14,21 +14,22 @@ function readDocument(value: unknown): SRSDocument {
   return value as SRSDocument;
 }
 
-export async function createSrsDocument(document: SRSDocument): Promise<SRSDocument> {
+export async function createSrsDocument(document: SRSDocument, userId: string): Promise<SRSDocument> {
   const { data, error } = await getSupabaseClient().from(TABLE)
-    .insert({ id: document.id, document, created_at: document.createdAt, updated_at: document.updatedAt })
+    .insert({ user_id: userId, id: document.id, document, created_at: document.createdAt, updated_at: document.updatedAt })
     .select('document').single();
   if (error) throw new Error(error.message);
   return readDocument(data.document);
 }
 
-export async function fetchSrsDocuments(): Promise<SRSDocument[]> {
+export async function fetchSrsDocuments(userId: string): Promise<SRSDocument[]> {
   const documents: SRSDocument[] = [];
   const pageSize = 1000;
   while (true) {
     const start = documents.length;
     const { data, error, count } = await getSupabaseClient().from(TABLE)
       .select('document', { count: 'exact' })
+      .eq('user_id', userId)
       .order('updated_at', { ascending: false }).order('id')
       .range(start, start + pageSize - 1);
     if (error) throw new Error(error.message);
@@ -39,23 +40,23 @@ export async function fetchSrsDocuments(): Promise<SRSDocument[]> {
   return documents;
 }
 
-export async function fetchSrsDocument(id: string): Promise<SRSDocument | null> {
+export async function fetchSrsDocument(id: string, userId: string): Promise<SRSDocument | null> {
   const { data, error } = await getSupabaseClient().from(TABLE)
-    .select('document').eq('id', id).maybeSingle();
+    .select('document').eq('user_id', userId).eq('id', id).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? readDocument(data.document) : null;
 }
 
-export async function updateSrsDocument(document: SRSDocument): Promise<SRSDocument> {
+export async function updateSrsDocument(document: SRSDocument, userId: string): Promise<SRSDocument> {
   const { data, error } = await getSupabaseClient().from(TABLE)
-    .update({ document, updated_at: document.updatedAt }).eq('id', document.id)
+    .update({ document, updated_at: document.updatedAt }).eq('user_id', userId).eq('id', document.id)
     .select('document').single();
   if (error) throw new Error(error.message);
   return readDocument(data.document);
 }
 
-export async function deleteSrsDocument(id: string): Promise<void> {
+export async function deleteSrsDocument(id: string, userId: string): Promise<void> {
   const { error } = await getSupabaseClient().from(TABLE)
-    .delete().eq('id', id).select('id').single();
+    .delete().eq('user_id', userId).eq('id', id).select('id').single();
   if (error) throw new Error(error.message);
 }

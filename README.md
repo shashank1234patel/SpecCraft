@@ -28,18 +28,9 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
-The application expects the following proposed table. It is derived from the existing `SRSDocument` type and has not been checked against a remote schema.
+Document cloud storage uses Supabase email/password authentication. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, enable email signups in Supabase Auth, and add the production site URL to the Auth redirect URL allowlist. Run [`supabase/migrations/20261222000100_secure_srs_documents.sql`](supabase/migrations/20261222000100_secure_srs_documents.sql) in the Supabase SQL Editor. The migration creates or updates `srs_documents` and restricts each row to its authenticated owner with RLS.
 
-| `srs_documents` column | Type | Purpose |
-| --- | --- | --- |
-| `id` | `text` primary key | Existing document ID |
-| `document` | `jsonb` | Complete existing `SRSDocument`, including sections and tables |
-| `created_at` | `timestamptz` | Document creation time |
-| `updated_at` | `timestamptz` | Last save time, used to sort documents |
-
-Provision the table in your Supabase project before using document storage. The app does not create the table or configure authentication or database policies. Document operations require the separately configured database access to allow them.
-
-If Supabase rejects a document read or write (for example, because an RLS policy blocks the browser's publishable-key request), the app falls back to browser-local document storage so the current workspace remains usable. Local documents can be imported from the Documents page once Supabase access is configured. Browser-local documents are only available on that device and browser.
+SRS documents are stored in Supabase and backed up in the current browser. Existing browser-local documents can be imported from the Documents page after signing in. Ownerless rows created before the migration are not exposed to users; import any remaining local copies after sign-in. If Supabase is unavailable, new documents remain available in that browser and the app reports the save failure.
 
 Projects, settings, activity and the existing demo session remain browser-local. Documents saved in the browser can be imported from the Documents page. Import skips IDs already present in Supabase and leaves the original local copies in place. The workspace reset in Settings clears local projects, document backups and activity and leaves Supabase documents intact.
 

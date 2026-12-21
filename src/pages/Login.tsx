@@ -21,6 +21,7 @@ export default function Login() {
   const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [slideIdx, setSlideIdx] = useState(0);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export default function Login() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -45,8 +46,15 @@ export default function Login() {
       .split('@')[0]
       .replace(/[._-]+/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
-    loginDemo({ email: email.trim(), name: inferredName });
-    navigate(from, { replace: true });
+    setSubmitting(true);
+    try {
+      await loginDemo({ email: email.trim(), name: inferredName, password });
+      navigate(from, { replace: true });
+    } catch (authError) {
+      setError(authError instanceof Error ? authError.message : 'Unable to sign in.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -161,9 +169,10 @@ export default function Login() {
 
             <button
               type="submit"
+              disabled={submitting}
               className="mt-2 h-12 w-full rounded-full bg-[#09192F] px-6 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(9,25,47,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
             >
-              Login
+              {submitting ? 'Signing in…' : 'Login'}
             </button>
           </form>
 

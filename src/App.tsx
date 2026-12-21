@@ -12,13 +12,17 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import MyDocuments from './pages/MyDocuments';
 import Requirements from './pages/Requirements';
+import ResetPassword from './pages/ResetPassword';
 import Settings from './pages/Settings';
 import Signup from './pages/Signup';
 import Templates from './pages/Templates';
 
 function RequireAuth({ children }: { children: React.ReactElement }) {
-  const { user } = useApp();
+  const { user, authLoading } = useApp();
   const location = useLocation();
+  if (authLoading) {
+    return <div className="flex min-h-screen items-center justify-center text-sm text-[#5B6472]">Checking your session…</div>;
+  }
   if (!user) {
     return <Navigate to="/login" state={{ from: `${location.pathname}${location.search}` }} replace />;
   }
@@ -34,6 +38,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
           <Route path="/projects/new" element={<RequireAuth><CreateProject /></RequireAuth>} />
           <Route path="/requirements" element={<RequireAuth><Requirements /></RequireAuth>} />

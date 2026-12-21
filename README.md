@@ -39,6 +39,8 @@ The application expects the following proposed table. It is derived from the exi
 
 Provision the table in your Supabase project before using document storage. The app does not create the table or configure authentication or database policies. Document operations require the separately configured database access to allow them.
 
+If Supabase rejects a document read or write (for example, because an RLS policy blocks the browser's publishable-key request), the app falls back to browser-local document storage so the current workspace remains usable. Local documents can be imported from the Documents page once Supabase access is configured. Browser-local documents are only available on that device and browser.
+
 Projects, settings, activity and the existing demo session remain browser-local. Documents saved in the browser can be imported from the Documents page. Import skips IDs already present in Supabase and leaves the original local copies in place. The workspace reset in Settings clears local projects, document backups and activity and leaves Supabase documents intact.
 
 Run the document service tests with `node --test tests/srsDocumentService.test.mjs`. These tests use a mock HTTP response and do not contact Supabase.

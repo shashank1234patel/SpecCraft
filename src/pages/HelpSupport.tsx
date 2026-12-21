@@ -28,7 +28,7 @@ export default function HelpSupport() {
         <section className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
           <h2 className="text-sm font-bold text-[#09192F] dark:text-white">Storage & AI</h2>
           <p className="mt-2 text-sm leading-relaxed text-[#5B6472] dark:text-slate-400">
-            Projects are stored in this browser and saved SRS documents use Supabase. Live Gemini AI runs when a server API key is configured; otherwise Offline Template Mode provides local drafts.
+            Projects are stored in this browser. SRS documents use Supabase when access is available and fall back to browser storage if a save is rejected. Live Gemini AI runs when a server API key is configured; otherwise Offline Template Mode provides local drafts.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
             <Link

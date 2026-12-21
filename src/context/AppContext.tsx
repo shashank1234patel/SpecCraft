@@ -20,6 +20,7 @@ import {
   loadUser,
   saveActiveProjectId,
   saveActivities,
+  saveDocuments,
   saveProjects,
   saveSettings,
   saveUser,
@@ -102,6 +103,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = useState<ProjectData[]>(() => loadProjects());
   const [documents, setDocuments] = useState<SRSDocument[]>([]);
   const [localDocuments, setLocalDocuments] = useState<SRSDocument[]>(() => loadDocuments());
+  const localDocumentsRef = useRef(localDocuments);
   const [importingDocuments, setImportingDocuments] = useState(false);
   const importingRef = useRef(false);
   const [documentsLoading, setDocumentsLoading] = useState(true);
@@ -173,7 +175,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     documentWrites.then(fetchSrsDocuments).then((saved) => {
       if (!cancelled) setDocuments(saved);
     }).catch((error: unknown) => {
-      if (!cancelled) setDocumentsError(errorMessage(error));
+      if (!cancelled) {
+        // Demo sign-in is browser-local, so use browser storage when Supabase RLS
+        // does not allow this anonymous client to read the document table.
+        setDocuments(localDocumentsRef.current);
+        setDocumentsError(null);
+      }
     }).finally(() => {
       if (!cancelled) setDocumentsLoading(false);
     });
@@ -363,6 +370,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     pushToast({ type: 'error', title, description: errorMessage(error) });
   }, [pushToast]);
 
+  const saveDocumentLocally = useCallback((doc: SRSDocument) => {
+    const next = [doc, ...localDocumentsRef.current.filter((item) => item.id !== doc.id)];
+    localDocumentsRef.current = next;
+    saveDocuments(next);
+    setLocalDocuments(next);
+    setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== doc.id)]);
+  }, []);
+
+  const removeLocalDocument = useCallback((id: string) => {
+    const next = localDocumentsRef.current.filter((item) => item.id !== id);
+    localDocumentsRef.current = next;
+    saveDocuments(next);
+    setLocalDocuments(next);
+    setDocuments((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
   const pendingLocalDocuments = localDocuments.filter((local) => !documents.some((doc) => doc.id === local.id));
   const importLocalDocuments = useCallback(async () => {
     if (importingRef.current || documentsLoading || documentsError) return;
@@ -388,9 +411,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const fetchDocument = useCallback(async (id: string): Promise<SRSDocument | null> => {
     await documentWrites;
-    const doc = await fetchSrsDocument(id);
-    if (doc) setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== id)]);
-    return doc;
+    try {
+      const doc = await fetchSrsDocument(id);
+      if (doc) setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== id)]);
+      return doc;
+    } catch (error) {
+      const local = localDocumentsRef.current.find((item) => item.id === id);
+      if (local) return local;
+      throw error;
+    }
   }, []);
 
   const generateDocumentFromProject = useCallback(
@@ -404,8 +433,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           includeToc: settings.includeToc,
           includeMissingNotes: settings.includeMissingNotes,
         });
-        await queueDocumentWrite(() => createSrsDocument(doc));
-        setDocuments((prev) => [doc, ...prev]);
+        let savedLocally = false;
+        try {
+          await queueDocumentWrite(() => createSrsDocument(doc));
+        } catch {
+          saveDocumentLocally(doc);
+          savedLocally = true;
+        }
+        if (!savedLocally) setDocuments((prev) => [doc, ...prev]);
         addActivity({
           type: 'generated',
           documentId: doc.id,
@@ -413,9 +448,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           detail: `${doc.sections.length} sections · ${doc.completenessScore}% complete`,
         });
         pushToast({
-          type: 'success',
-          title: 'SRS document generated',
-          description: `${doc.sections.length} sections ready to review and edit.`,
+          type: savedLocally ? 'warning' : 'success',
+          title: savedLocally ? 'SRS saved in this browser' : 'SRS document generated',
+          description: savedLocally
+            ? 'Supabase could not save to srs_documents. The document is stored locally on this device.'
+            : `${doc.sections.length} sections ready to review and edit.`,
         });
         return doc;
       } catch (error) {
@@ -426,7 +463,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setDocumentGenerating(false);
       }
     },
-    [addActivity, pushToast, reportDocumentError, settings.includeMissingNotes, settings.includeToc, upsertProject]
+    [addActivity, pushToast, reportDocumentError, saveDocumentLocally, settings.includeMissingNotes, settings.includeToc, upsertProject]
   );
 
   const saveDocument = useCallback(
@@ -435,8 +472,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         await queueDocumentWrite(() => updateSrsDocument(updated));
       } catch (error) {
-        reportDocumentError('Could not save document', error);
-        return false;
+        const alreadyLocal = localDocumentsRef.current.some((item) => item.id === updated.id);
+        saveDocumentLocally(updated);
+        if (!alreadyLocal) {
+          pushToast({
+            type: 'warning',
+            title: 'Saved in this browser',
+            description: `Supabase save failed: ${errorMessage(error)}`,
+          });
+        }
+        if (logActivity) {
+          addActivity({
+            type: 'edited',
+            documentId: updated.id,
+            title: `Updated ${updated.projectName} SRS`,
+            detail: `Version ${updated.version} · ${updated.status}`,
+          });
+        }
+        return true;
       }
       setDocuments((prev) => {
         const idx = prev.findIndex((d) => d.id === updated.id);
@@ -457,7 +510,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       return true;
     },
-    [addActivity, reportDocumentError]
+    [addActivity, pushToast, reportDocumentError, saveDocumentLocally]
   );
 
   const updateDocumentStatus = useCallback(
@@ -492,10 +545,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         await queueDocumentWrite(() => createSrsDocument(copy));
       } catch (error) {
-        reportDocumentError('Could not duplicate document', error);
-        return null;
+        saveDocumentLocally(copy);
+        pushToast({
+          type: 'warning',
+          title: 'Copy saved in this browser',
+          description: `Supabase save failed: ${errorMessage(error)}`,
+        });
       }
-      setDocuments((prev) => [copy, ...prev]);
+      if (!localDocumentsRef.current.some((item) => item.id === copy.id)) {
+        setDocuments((prev) => [copy, ...prev]);
+      }
       addActivity({
         type: 'duplicated',
         documentId: copy.id,
@@ -505,7 +564,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pushToast({ type: 'success', title: 'Document duplicated' });
       return copy;
     },
-    [addActivity, documents, pushToast, reportDocumentError]
+    [addActivity, documents, pushToast, reportDocumentError, saveDocumentLocally]
   );
 
   const deleteDocument = useCallback(
@@ -514,8 +573,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         await queueDocumentWrite(() => deleteSrsDocument(docId));
       } catch (error) {
-        reportDocumentError('Could not delete document', error);
-        return false;
+        if (!localDocumentsRef.current.some((item) => item.id === docId)) {
+          reportDocumentError('Could not delete document', error);
+          return false;
+        }
+        removeLocalDocument(docId);
+        pushToast({
+          type: 'warning',
+          title: 'Removed this browser copy',
+          description: `Supabase could not delete the remote document: ${errorMessage(error)}`,
+        });
+        return true;
       }
       setDocuments((prev) => prev.filter((d) => d.id !== docId));
       if (target) {
@@ -528,7 +596,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pushToast({ type: 'info', title: 'Document deleted' });
       return true;
     },
-    [addActivity, documents, pushToast, reportDocumentError]
+    [addActivity, documents, pushToast, removeLocalDocument, reportDocumentError]
   );
 
   const recordExport = useCallback(
@@ -552,6 +620,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const resetDemoWorkspace = useCallback(() => {
     clearAllDemoData();
+    localDocumentsRef.current = [];
     setLocalDocuments([]);
     setProjects([]);
     setActivities([]);

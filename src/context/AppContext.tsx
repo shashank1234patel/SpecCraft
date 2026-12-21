@@ -448,10 +448,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           includeMissingNotes: settings.includeMissingNotes,
         });
         let savedLocally = false;
+        let remoteSaveError: unknown;
         try {
           await queueDocumentWrite(() => createSrsDocument(doc));
-        } catch {
+        } catch (error) {
           savedLocally = true;
+          remoteSaveError = error;
         }
         if (!savedLocally) remoteDocumentIdsRef.current.add(doc.id);
         // Keep a browser backup even after a successful insert: RLS may allow
@@ -465,9 +467,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
         pushToast({
           type: savedLocally ? 'warning' : 'success',
-          title: savedLocally ? 'SRS saved in this browser' : 'SRS document generated',
+          title: savedLocally ? 'SRS saved on this device' : 'SRS document generated',
           description: savedLocally
-            ? 'Supabase could not save to srs_documents. The document is stored locally on this device.'
+            ? `Supabase rejected the save: ${errorMessage(remoteSaveError)}. The document is stored locally on this device.`
             : `${doc.sections.length} sections ready to review and edit.`,
         });
         return doc;

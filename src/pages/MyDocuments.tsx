@@ -170,10 +170,15 @@ export default function MyDocuments() {
         </div>
       </div>
 
-      {documentsLoading || documentsError ? (
+      {documentsError && (
+        <div role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-900/20 dark:text-amber-200">
+          {documentsError}{' '}
+          <button type="button" onClick={reloadDocuments} className="font-semibold underline">Retry</button>
+        </div>
+      )}
+      {documentsLoading ? (
         <div role="status" className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-500/75 dark:bg-[#2A374C]">
-          <p className="text-sm text-[#5B6472] dark:text-slate-300">{documentsError || 'Loading documents...'}</p>
-          {documentsError && <button type="button" onClick={reloadDocuments} className="mt-3 text-xs font-semibold text-[#09192F] dark:text-amber-300">Retry</button>}
+          <p className="text-sm text-[#5B6472] dark:text-slate-300">Loading documents...</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D7D5CE] bg-white px-6 py-14 text-center dark:border-slate-500/75 dark:bg-[#2A374C]">

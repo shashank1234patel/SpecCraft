@@ -35,12 +35,16 @@ export function Sidebar({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { logoutDemo, user } = useApp();
+  const { logout, user, pushToast } = useApp();
 
-  const handleLogout = () => {
-    logoutDemo();
-    onClose();
-    navigate('/');
+  const handleLogout = async () => {
+    try {
+      await logout();
+      onClose();
+      navigate('/');
+    } catch (error) {
+      pushToast({ type: 'error', title: 'Could not sign out', description: error instanceof Error ? error.message : 'Please try again.' });
+    }
   };
 
   const renderItem = (item: (typeof MAIN_NAV)[number]) => {

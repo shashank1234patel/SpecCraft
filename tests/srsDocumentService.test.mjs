@@ -28,15 +28,22 @@ test('SRS document operations use the configured table', async () => {
     }
     if (request.method === 'POST') {
       const row = await request.json();
+      assert.ok(row.user_id, 'insert includes an owner');
       rows.set(row.id, row);
       return respond(row);
     }
     if (request.method === 'PATCH') {
-      const row = { ...rows.get(id), ...await request.json() };
+      const ownerId = url.searchParams.get('user_id')?.replace(/^eq\./, '');
+      const existing = rows.get(id);
+      if (!existing || existing.user_id !== ownerId) return respond({ message: 'row not found' }, {}, 406);
+      const row = { ...existing, ...await request.json() };
       rows.set(id, row);
       return respond(row);
     }
     if (request.method === 'DELETE') {
+      const ownerId = url.searchParams.get('user_id')?.replace(/^eq\./, '');
+      const existing = rows.get(id);
+      if (!existing || existing.user_id !== ownerId) return respond({ message: 'row not found' }, {}, 406);
       rows.delete(id);
       return respond({ id });
     }
@@ -61,20 +68,30 @@ test('SRS document operations use the configured table', async () => {
       version: '1.0', author: 'Example', status: 'Draft', sections: [], warnings: [],
       completenessScore: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
     };
-    const userId = 'user_test';
-    assert.deepEqual(await service.createSrsDocument(document, userId), document);
-    assert.deepEqual(await service.fetchSrsDocuments(userId), [document]);
-    assert.deepEqual(await service.fetchSrsDocument(document.id, userId), document);
-    const updated = { ...document, status: 'Completed' };
-    assert.deepEqual(await service.updateSrsDocument(updated, userId), updated);
-    assert.deepEqual(await service.fetchSrsDocument(document.id, userId), updated);
-    await service.deleteSrsDocument(document.id, userId);
-    assert.equal(await service.fetchSrsDocument(document.id, userId), null);
-    assert.deepEqual(await service.fetchSrsDocuments(userId), []);
-    for (const id of ['doc_1', 'doc_2', 'doc_3']) await service.createSrsDocument({ ...document, id }, userId);
-    assert.equal((await service.fetchSrsDocuments(userId)).length, 3);
+    const userA = 'user_a';
+    const userB = 'user_b';
+    const documentA = { ...document, id: 'doc_user_a' };
+    const documentB = { ...document, id: 'doc_user_b', projectName: 'Private B' };
+    assert.deepEqual(await service.createSrsDocument(documentA, userA), documentA);
+    assert.deepEqual(await service.createSrsDocument(documentB, userB), documentB);
+    assert.deepEqual(await service.fetchSrsDocuments(userA), [documentA]);
+    assert.deepEqual(await service.fetchSrsDocuments(userB), [documentB]);
+    assert.deepEqual(await service.fetchSrsDocument(documentA.id, userA), documentA);
+    assert.equal(await service.fetchSrsDocument(documentA.id, userB), null);
+    const updated = { ...documentA, status: 'Completed' };
+    assert.deepEqual(await service.updateSrsDocument(updated, userA), updated);
+    assert.deepEqual(await service.fetchSrsDocument(documentA.id, userA), updated);
+    assert.deepEqual(await service.fetchSrsDocument(documentB.id, userB), documentB);
+    await assert.rejects(service.updateSrsDocument({ ...documentA, status: 'Draft' }, userB), /row not found/);
+    await assert.rejects(service.deleteSrsDocument(documentA.id, userB), /row not found/);
+    await service.deleteSrsDocument(documentA.id, userA);
+    assert.equal(await service.fetchSrsDocument(documentA.id, userA), null);
+    assert.deepEqual(await service.fetchSrsDocuments(userB), [documentB]);
+    for (const id of ['doc_1', 'doc_2', 'doc_3']) await service.createSrsDocument({ ...document, id }, userA);
+    assert.equal((await service.fetchSrsDocuments(userA)).length, 3);
     failNext = true;
-    await assert.rejects(service.fetchSrsDocuments(userId), /Example database error/);
+    await assert.rejects(service.fetchSrsDocuments(userA), /Example database error/);
+    await assert.rejects(service.fetchSrsDocuments(''), /authenticated user is required/);
   } finally {
     await server?.close();
     globalThis.fetch = originalFetch;

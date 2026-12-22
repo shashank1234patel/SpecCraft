@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useApp } from '../context/AppContext';
-import { isSupabaseConfigured } from '../lib/supabase';
 
 const HIGHLIGHTS = [
   'Make your work easier and organized with SpecCraft',
@@ -12,7 +11,7 @@ const HIGHLIGHTS = [
 ];
 
 export default function Login() {
-  const { loginDemo, loginWithGoogle } = useApp();
+  const { signInWithPassword, loginWithGoogle } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from || '/dashboard';
@@ -43,19 +42,15 @@ export default function Login() {
       setError('Password must be at least 6 characters.');
       return;
     }
-    const inferredName = email
-      .split('@')[0]
-      .replace(/[._-]+/g, ' ')
-      .replace(/\b\w/g, (c) => c.toUpperCase());
     setSubmitting(true);
     try {
-      await loginDemo({ email: email.trim(), name: inferredName, password });
+      await signInWithPassword(email, password);
       navigate(from, { replace: true });
     } catch (authError) {
       const message = authError instanceof Error ? authError.message : 'Unable to sign in.';
       setError(
-        isSupabaseConfigured() && /invalid login credentials/i.test(message)
-          ? 'No Supabase account matches this email and password. If you used the old demo login, create an account first. Otherwise use Forgot Password.'
+        /invalid login credentials/i.test(message)
+          ? 'No account matches this email and password. Create an account or use Forgot Password.'
           : message
       );
     } finally {

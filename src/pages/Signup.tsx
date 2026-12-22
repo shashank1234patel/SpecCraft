@@ -3,10 +3,9 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { useApp } from '../context/AppContext';
-import { isSupabaseConfigured } from '../lib/supabase';
 
 export default function Signup() {
-  const { signupDemo } = useApp();
+  const { signUp } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from || '/dashboard';
@@ -35,7 +34,7 @@ export default function Signup() {
     }
     setSubmitting(true);
     try {
-      const signedIn = await signupDemo({ name, email, organization, password });
+      const signedIn = await signUp({ name, email, organization, password });
       if (signedIn) navigate(from, { replace: true });
     } catch (authError) {
       setError(authError instanceof Error ? authError.message : 'Unable to create your account.');
@@ -53,9 +52,7 @@ export default function Signup() {
             Create account
           </h1>
           <p className="mt-1.5 text-sm text-[#5B6472] dark:text-slate-400">
-            {isSupabaseConfigured()
-              ? 'Create an account to save your documents securely.'
-              : 'Demo account saved locally in this browser.'}
+            Create an account to open your private workspace.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>

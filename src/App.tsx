@@ -18,9 +18,9 @@ import Signup from './pages/Signup';
 import Templates from './pages/Templates';
 
 function RequireAuth({ children }: { children: React.ReactElement }) {
-  const { user, authLoading } = useApp();
+  const { user, authLoading, workspaceLoading } = useApp();
   const location = useLocation();
-  if (authLoading) {
+  if (authLoading || (user && workspaceLoading)) {
     return <div className="flex min-h-screen items-center justify-center text-sm text-[#5B6472]">Checking your session…</div>;
   }
   if (!user) {

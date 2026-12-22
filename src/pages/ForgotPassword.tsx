@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { useApp } from '../context/AppContext';
-import { isSupabaseConfigured } from '../lib/supabase';
 
 export default function ForgotPassword() {
   const { sendPasswordReset } = useApp();
@@ -41,12 +40,10 @@ export default function ForgotPassword() {
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <h1 className="mt-4 text-xl font-bold text-[#09192F] dark:text-white">
-                {isSupabaseConfigured() ? 'Check your email' : 'Reset simulated'}
+                Check your email
               </h1>
               <p className="mt-2 text-sm text-[#5B6472] dark:text-slate-400">
-                {isSupabaseConfigured()
-                  ? <>If an account exists for <strong className="font-semibold text-[#09192F] dark:text-slate-100">{email}</strong>, Supabase sent a password reset link.</>
-                  : <>Demo mode does not send reset emails for <strong className="font-semibold text-[#09192F] dark:text-slate-100">{email}</strong>.</>}
+                If an account exists for <strong className="font-semibold text-[#09192F] dark:text-slate-100">{email}</strong>, Supabase sent a password reset link.
               </p>
               <Link
                 to="/login"

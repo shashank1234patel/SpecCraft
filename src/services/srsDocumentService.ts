@@ -3,6 +3,10 @@ import type { SRSDocument } from '../types/srs';
 
 const TABLE = 'srs_documents';
 
+function assertOwner(userId: string): void {
+  if (!userId) throw new Error('An authenticated user is required to access SRS documents.');
+}
+
 function readDocument(value: unknown): SRSDocument {
   if (
     !value || typeof value !== 'object' || !('id' in value) || typeof value.id !== 'string' ||
@@ -15,6 +19,7 @@ function readDocument(value: unknown): SRSDocument {
 }
 
 export async function createSrsDocument(document: SRSDocument, userId: string): Promise<SRSDocument> {
+  assertOwner(userId);
   const { data, error } = await getSupabaseClient().from(TABLE)
     .insert({ user_id: userId, id: document.id, document, created_at: document.createdAt, updated_at: document.updatedAt })
     .select('document').single();
@@ -23,6 +28,7 @@ export async function createSrsDocument(document: SRSDocument, userId: string): 
 }
 
 export async function fetchSrsDocuments(userId: string): Promise<SRSDocument[]> {
+  assertOwner(userId);
   const documents: SRSDocument[] = [];
   const pageSize = 1000;
   while (true) {
@@ -41,6 +47,7 @@ export async function fetchSrsDocuments(userId: string): Promise<SRSDocument[]> 
 }
 
 export async function fetchSrsDocument(id: string, userId: string): Promise<SRSDocument | null> {
+  assertOwner(userId);
   const { data, error } = await getSupabaseClient().from(TABLE)
     .select('document').eq('user_id', userId).eq('id', id).maybeSingle();
   if (error) throw new Error(error.message);
@@ -48,6 +55,7 @@ export async function fetchSrsDocument(id: string, userId: string): Promise<SRSD
 }
 
 export async function updateSrsDocument(document: SRSDocument, userId: string): Promise<SRSDocument> {
+  assertOwner(userId);
   const { data, error } = await getSupabaseClient().from(TABLE)
     .update({ document, updated_at: document.updatedAt }).eq('user_id', userId).eq('id', document.id)
     .select('document').single();
@@ -56,6 +64,7 @@ export async function updateSrsDocument(document: SRSDocument, userId: string): 
 }
 
 export async function deleteSrsDocument(id: string, userId: string): Promise<void> {
+  assertOwner(userId);
   const { error } = await getSupabaseClient().from(TABLE)
     .delete().eq('user_id', userId).eq('id', id).select('id').single();
   if (error) throw new Error(error.message);

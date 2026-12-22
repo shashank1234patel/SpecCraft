@@ -172,6 +172,21 @@
   animation: sc-section-fade 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes sc-login-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sc-login-form-enter {
+  animation: sc-login-reveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @keyframes sc-item-slide {
   from {
     opacity: 0;

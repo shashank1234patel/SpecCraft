@@ -131,7 +131,7 @@ export default function Login() {
             </p>
           )}
 
-          {showEmailLogin && <form id="email-login-form" onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate>
+          {showEmailLogin && <form id="email-login-form" onSubmit={handleSubmit} className="sc-login-form-enter mt-8 space-y-4" noValidate>
             <div>
               <label htmlFor="login-email" className="sr-only">
                 Email address
@@ -214,7 +214,7 @@ export default function Login() {
               type="button"
               onClick={handleGoogleLogin}
               disabled={submitting}
-              className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[#DCDAD2] bg-white px-5 text-sm font-semibold text-[#09192F] shadow-sm transition-colors hover:bg-[#F7F7F5] disabled:opacity-60 dark:border-slate-500/80 dark:bg-slate-700/80 dark:text-white dark:hover:bg-slate-700"
+              className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[#DCDAD2] bg-white px-5 text-sm font-semibold text-[#09192F] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F7F7F5] hover:shadow-md active:translate-y-0 disabled:opacity-60 dark:border-slate-500/80 dark:bg-slate-700/80 dark:text-white dark:hover:bg-slate-700"
             >
               <svg viewBox="0 0 48 48" aria-hidden="true" className="h-5 w-5">
                 <path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z" />
@@ -232,7 +232,7 @@ export default function Login() {
               }}
               aria-expanded={showEmailLogin}
               aria-controls="email-login-form"
-              className="flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#09192F] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
+              className="flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#09192F] px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#132C4E] hover:shadow-md active:translate-y-0 dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
             >
               <Mail className="h-6 w-6" />
               {showEmailLogin ? 'Hide email login' : 'Continue with email'}

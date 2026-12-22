@@ -14,7 +14,6 @@ export interface UserProfile {
   email: string;
   role: string;
   organization: string;
-  isDemo: boolean;
   createdAt: string;
 }
 

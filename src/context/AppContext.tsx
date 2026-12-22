@@ -8,23 +8,7 @@ import type {
   UserProfile,
   UserSettings,
 } from '../types/srs';
-import { DEMO_USER } from '../data/demoData';
-import {
-  clearAllDemoData,
-  ensureInitialSeed,
-  loadActiveProjectId,
-  loadActivities,
-  loadDocuments,
-  loadProjects,
-  loadSettings,
-  loadUser,
-  saveActiveProjectId,
-  saveActivities,
-  saveDocuments,
-  saveProjects,
-  saveSettings,
-  saveUser,
-} from '../services/storageService';
+import { DEFAULT_SETTINGS, claimLegacyWorkspace, clearUserWorkspace, hasUnclaimedLegacyWorkspace, loadActiveProjectId, loadActivities, loadDocuments, loadProjects, loadSettings, saveActiveProjectId, saveActivities, saveDocuments, saveProjects, saveSettings } from '../services/storageService';
 import {
   createSrsDocument,
   deleteSrsDocument,
@@ -35,7 +19,7 @@ import {
 import { checkServerAIStatus } from '../services/aiService';
 import { makeId, todayIsoDate } from '../utils/formatDate';
 import { generateSRSDocument } from '../utils/generateSRS';
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase';
+import { getSupabaseClient } from '../lib/supabase';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 export interface ToastMessage {
@@ -48,12 +32,15 @@ export interface ToastMessage {
 interface AppContextValue {
   user: UserProfile | null;
   authLoading: boolean;
+  workspaceLoading: boolean;
   projects: ProjectData[];
   documents: SRSDocument[];
   documentsLoading: boolean;
   documentsError: string | null;
   documentGenerating: boolean;
   pendingLocalDocuments: number;
+  legacyWorkspaceAvailable: boolean;
+  importLegacyWorkspace: () => void;
   importingDocuments: boolean;
   importLocalDocuments: () => Promise<void>;
   reloadDocuments: () => void;
@@ -64,13 +51,13 @@ interface AppContextValue {
   activeProject: ProjectData | null;
   serverAIConfigured: boolean;
   toasts: ToastMessage[];
-  loginDemo: (payload?: { name?: string; email?: string; organization?: string; role?: string; password?: string }) => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
-  signupDemo: (payload: { name: string; email: string; organization?: string; role?: string; password?: string }) => Promise<boolean>;
-  logoutDemo: () => Promise<void>;
+  signUp: (payload: { name: string; email: string; organization?: string; role?: string; password: string }) => Promise<boolean>;
+  logout: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   completePasswordReset: (password: string) => Promise<void>;
-  updateProfile: (updates: Partial<Pick<UserProfile, 'name' | 'email' | 'role' | 'organization'>>) => void;
+  updateProfile: (updates: Partial<Pick<UserProfile, 'name' | 'email' | 'role' | 'organization'>>) => Promise<void>;
   setTheme: (theme: ThemeMode) => void;
   updateSettings: (updates: Partial<UserSettings>) => void;
   setActiveProjectId: (id: string) => void;
@@ -83,7 +70,7 @@ interface AppContextValue {
   duplicateDocument: (docId: string) => Promise<SRSDocument | null>;
   deleteDocument: (docId: string) => Promise<boolean>;
   recordExport: (doc: SRSDocument, format: 'pdf' | 'docx') => void;
-  resetDemoWorkspace: () => void;
+  resetWorkspace: () => void;
   pushToast: (toast: Omit<ToastMessage, 'id'>) => void;
   dismissToast: (id: string) => void;
 }
@@ -102,28 +89,28 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unable to access saved documents.';
 }
 
-function userProfileFromSupabase(authUser: SupabaseUser, current?: UserProfile | null): UserProfile {
+function userProfileFromSupabase(authUser: SupabaseUser): UserProfile {
   const metadata = authUser.user_metadata ?? {};
   return {
     id: authUser.id,
-    name: String(metadata.full_name || current?.name || authUser.email?.split('@')[0] || 'SpecCraft User'),
-    email: authUser.email || current?.email || '',
-    role: String(metadata.role || current?.role || 'Product Builder'),
-    organization: String(metadata.organization || current?.organization || 'Independent Team'),
-    isDemo: false,
+    name: String(metadata.full_name || authUser.email?.split('@')[0] || 'SpecCraft User'),
+    email: authUser.email || '',
+    role: String(metadata.role || 'Product Builder'),
+    organization: String(metadata.organization || 'Independent Team'),
     createdAt: authUser.created_at,
   };
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  ensureInitialSeed();
-
-  const [user, setUser] = useState<UserProfile | null>(() => loadUser());
-  const [authLoading, setAuthLoading] = useState(() => isSupabaseConfigured());
-  const [projects, setProjects] = useState<ProjectData[]>(() => loadProjects());
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [workspaceLoading, setWorkspaceLoading] = useState(true);
+  const [workspaceUserId, setWorkspaceUserId] = useState<string | null>(null);
+  const currentUserIdRef = useRef<string | null>(null);
+  const [projects, setProjects] = useState<ProjectData[]>([]);
   const [documents, setDocuments] = useState<SRSDocument[]>([]);
-  const [localDocuments, setLocalDocuments] = useState<SRSDocument[]>(() => loadDocuments());
-  const localDocumentsRef = useRef(localDocuments);
+  const [localDocuments, setLocalDocuments] = useState<SRSDocument[]>([]);
+  const localDocumentsRef = useRef<SRSDocument[]>([]);
   const remoteDocumentIdsRef = useRef(new Set<string>());
   const [importingDocuments, setImportingDocuments] = useState(false);
   const importingRef = useRef(false);
@@ -132,17 +119,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [documentGenerating, setDocumentGenerating] = useState(false);
   const generatingRef = useRef(false);
   const [documentLoadVersion, setDocumentLoadVersion] = useState(0);
-  const [activities, setActivities] = useState<ActivityItem[]>(() => loadActivities());
-  const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
-  const [activeProjectId, setActiveProjectIdState] = useState<string>(() => {
-    const stored = loadActiveProjectId();
-    const list = loadProjects();
-    if (stored && list.some((p) => p.id === stored)) return stored;
-    return list[0]?.id || '';
-  });
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
+  const [activeProjectId, setActiveProjectIdState] = useState('');
+  const [legacyWorkspaceAvailable, setLegacyWorkspaceAvailable] = useState(false);
   const [serverAIConfigured, setServerAIConfigured] = useState<boolean>(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const remoteUserId = user && !user.isDemo && isSupabaseConfigured() ? user.id : null;
+  const remoteUserId = user?.id ?? null;
 
   const pushToast = useCallback((toast: Omit<ToastMessage, 'id'>) => {
     const id = makeId('toast');
@@ -156,39 +139,79 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const clearInMemoryWorkspace = useCallback(() => {
+    localDocumentsRef.current = [];
+    remoteDocumentIdsRef.current.clear();
+    setProjects([]);
+    setDocuments([]);
+    setLocalDocuments([]);
+    setActivities([]);
+    setSettings(DEFAULT_SETTINGS);
+    setActiveProjectIdState('');
+    setDocumentsError(null);
+    setDocumentGenerating(false);
+    generatingRef.current = false;
+    setImportingDocuments(false);
+    importingRef.current = false;
+    setToasts([]);
+    setWorkspaceUserId(null);
+  }, []);
+
   useEffect(() => {
-    if (!isSupabaseConfigured()) {
-      setAuthLoading(false);
-      return;
-    }
     let active = true;
-    const supabase = getSupabaseClient();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      const nextUser = session?.user ? userProfileFromSupabase(session.user, loadUser()) : null;
-      setUser(nextUser);
-      saveUser(nextUser);
-      setAuthLoading(false);
-    });
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (error) throw error;
-      if (!active) return;
-      const nextUser = data.session?.user ? userProfileFromSupabase(data.session.user, loadUser()) : null;
-      setUser(nextUser);
-      saveUser(nextUser);
-    }).catch((error: unknown) => {
-      if (!active) return;
+    let requestId = 0;
+    let unsubscribe = () => {};
+    try {
+      const supabase = getSupabaseClient();
+      const resolveUser = async () => {
+        const currentRequest = ++requestId;
+        setAuthLoading(true);
+        try {
+          const { data, error } = await supabase.auth.getUser();
+          if (error) throw error;
+          if (!active || currentRequest !== requestId) return;
+          const nextUser = data.user ? userProfileFromSupabase(data.user) : null;
+          if (currentUserIdRef.current !== (nextUser?.id ?? null)) {
+            clearInMemoryWorkspace();
+            currentUserIdRef.current = nextUser?.id ?? null;
+          }
+          setUser(nextUser);
+        } catch (error) {
+          if (!active || currentRequest !== requestId) return;
+          clearInMemoryWorkspace();
+          currentUserIdRef.current = null;
+          setUser(null);
+          pushToast({ type: 'error', title: 'Could not verify Supabase session', description: errorMessage(error) });
+        } finally {
+          if (active && currentRequest === requestId) setAuthLoading(false);
+        }
+      };
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+        if (!active) return;
+        const sessionUserId = session?.user.id ?? null;
+        if (event === 'SIGNED_OUT' || (currentUserIdRef.current && sessionUserId && sessionUserId !== currentUserIdRef.current)) {
+          clearInMemoryWorkspace();
+          currentUserIdRef.current = null;
+          setUser(null);
+          setAuthLoading(true);
+        }
+        window.setTimeout(() => { if (active) void resolveUser(); }, 0);
+      });
+      unsubscribe = () => subscription.unsubscribe();
+      void resolveUser();
+    } catch (error) {
+      clearInMemoryWorkspace();
+      currentUserIdRef.current = null;
       setUser(null);
-      saveUser(null);
-      pushToast({ type: 'error', title: 'Could not restore Supabase session', description: errorMessage(error) });
-    }).finally(() => {
-      if (active) setAuthLoading(false);
-    });
+      setAuthLoading(false);
+      pushToast({ type: 'error', title: 'Supabase authentication is not configured', description: errorMessage(error) });
+    }
     return () => {
       active = false;
-      subscription.unsubscribe();
+      requestId += 1;
+      unsubscribe();
     };
-  }, [pushToast]);
+  }, [clearInMemoryWorkspace, pushToast]);
 
   // Apply light/dark class on <html>
   useEffect(() => {
@@ -198,8 +221,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-    saveSettings(settings);
-  }, [settings]);
+    if (!authLoading && remoteUserId && workspaceUserId === remoteUserId && !workspaceLoading) {
+      saveSettings(remoteUserId, settings);
+    }
+  }, [authLoading, remoteUserId, settings, workspaceLoading, workspaceUserId]);
 
   // Check if backend Gemini AI key is configured
   useEffect(() => {
@@ -213,144 +238,118 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Persist collections on change
   useEffect(() => {
-    saveProjects(projects);
-  }, [projects]);
-
-  const reloadDocuments = useCallback(() => setDocumentLoadVersion((version) => version + 1), []);
-  useEffect(() => {
     let cancelled = false;
     if (authLoading) {
       setDocumentsLoading(true);
+      setWorkspaceLoading(true);
       return;
     }
     if (!remoteUserId) {
       remoteDocumentIdsRef.current.clear();
-      setDocuments(localDocumentsRef.current);
+      clearInMemoryWorkspace();
+      setLegacyWorkspaceAvailable(false);
+      setWorkspaceLoading(false);
       setDocumentsLoading(false);
-      setDocumentsError(null);
       return;
     }
+    const userId = remoteUserId;
+    setWorkspaceLoading(true);
     setDocumentsLoading(true);
     setDocumentsError(null);
-    documentWrites.then(() => fetchSrsDocuments(remoteUserId)).then((saved) => {
-      if (!cancelled) {
-        remoteDocumentIdsRef.current = new Set(saved.map((doc) => doc.id));
-        const localOnly = localDocumentsRef.current.filter((doc) => !remoteDocumentIdsRef.current.has(doc.id));
-        setDocuments([...saved, ...localOnly]);
-      }
+    const userProjects = loadProjects(userId);
+    const userDocuments = loadDocuments(userId);
+    const selectedProjectId = loadActiveProjectId(userId);
+    localDocumentsRef.current = userDocuments;
+    setProjects(userProjects);
+    setLocalDocuments(userDocuments);
+    setActivities(loadActivities(userId));
+    setSettings(loadSettings(userId));
+    setActiveProjectIdState(userProjects.some((project) => project.id === selectedProjectId)
+      ? selectedProjectId
+      : userProjects[0]?.id || '');
+    setDocuments(userDocuments);
+    setWorkspaceUserId(userId);
+    setLegacyWorkspaceAvailable(hasUnclaimedLegacyWorkspace());
+    setWorkspaceLoading(false);
+    remoteDocumentIdsRef.current.clear();
+    documentWrites.then(() => fetchSrsDocuments(userId)).then((saved) => {
+      if (cancelled || currentUserIdRef.current !== userId) return;
+      remoteDocumentIdsRef.current = new Set(saved.map((doc) => doc.id));
+      const localOnly = localDocumentsRef.current.filter((doc) => !remoteDocumentIdsRef.current.has(doc.id));
+      setDocuments([...saved, ...localOnly]);
     }).catch((error: unknown) => {
-      if (!cancelled) {
-        // Demo sign-in is browser-local, so use browser storage when Supabase RLS
-        // does not allow this anonymous client to read the document table.
-        remoteDocumentIdsRef.current.clear();
-        setDocuments(localDocumentsRef.current);
-        setDocumentsError(null);
-      }
+      if (cancelled || currentUserIdRef.current !== userId) return;
+      setDocuments(localDocumentsRef.current);
+      setDocumentsError(`Supabase documents could not be loaded. Showing this account's browser copies only: ${errorMessage(error)}`);
     }).finally(() => {
-      if (!cancelled) setDocumentsLoading(false);
+      if (!cancelled && currentUserIdRef.current === userId) setDocumentsLoading(false);
     });
     return () => { cancelled = true; };
-  }, [authLoading, documentLoadVersion, remoteUserId]);
+  }, [authLoading, clearInMemoryWorkspace, documentLoadVersion, remoteUserId]);
+
+  const reloadDocuments = useCallback(() => setDocumentLoadVersion((version) => version + 1), []);
 
   useEffect(() => {
-    saveActivities(activities);
-  }, [activities]);
+    if (!authLoading && remoteUserId && workspaceUserId === remoteUserId && !workspaceLoading) {
+      saveProjects(remoteUserId, projects);
+    }
+  }, [authLoading, projects, remoteUserId, workspaceLoading, workspaceUserId]);
 
   useEffect(() => {
-    saveActiveProjectId(activeProjectId);
-  }, [activeProjectId]);
+    if (!authLoading && remoteUserId && workspaceUserId === remoteUserId && !workspaceLoading) {
+      saveActivities(remoteUserId, activities);
+    }
+  }, [activities, authLoading, remoteUserId, workspaceLoading, workspaceUserId]);
+
+  useEffect(() => {
+    if (!authLoading && remoteUserId && workspaceUserId === remoteUserId && !workspaceLoading) {
+      saveActiveProjectId(remoteUserId, activeProjectId);
+    }
+  }, [activeProjectId, authLoading, remoteUserId, workspaceLoading, workspaceUserId]);
 
   const addActivity = useCallback((item: Omit<ActivityItem, 'id' | 'timestamp'>) => {
+    if (!remoteUserId || currentUserIdRef.current !== remoteUserId || workspaceUserId !== remoteUserId || workspaceLoading) return;
     setActivities((prev) => [
       { ...item, id: makeId('act'), timestamp: new Date().toISOString() },
       ...prev.slice(0, 39),
     ]);
+  }, [remoteUserId, workspaceLoading, workspaceUserId]);
+
+  const signInWithPassword = useCallback(async (email: string, password: string) => {
+    const { error } = await getSupabaseClient().auth.signInWithPassword({ email: email.trim(), password });
+    if (error) throw error;
   }, []);
 
-  const loginDemo = useCallback(
-    async (payload?: { name?: string; email?: string; organization?: string; role?: string; password?: string }) => {
-      if (isSupabaseConfigured()) {
-        const { data, error } = await getSupabaseClient().auth.signInWithPassword({
-          email: payload?.email?.trim() || '',
-          password: payload?.password || '',
-        });
-        if (error) throw error;
-        const nextUser = userProfileFromSupabase(data.user, loadUser());
-        setUser(nextUser);
-        saveUser(nextUser);
-        pushToast({ type: 'success', title: `Signed in as ${nextUser.name}` });
-        return;
-      }
-      const nextUser: UserProfile = {
-        ...DEMO_USER,
-        name: payload?.name?.trim() || DEMO_USER.name,
-        email: payload?.email?.trim() || DEMO_USER.email,
-        organization: payload?.organization?.trim() || DEMO_USER.organization,
-        role: payload?.role?.trim() || DEMO_USER.role,
-        isDemo: true,
-      };
-      setUser(nextUser);
-      saveUser(nextUser);
-      pushToast({ type: 'success', title: `Signed in as ${nextUser.name}`, description: 'Demo local session active.' });
-    },
-    [pushToast]
-  );
-
-  const signupDemo = useCallback(
-    async (payload: { name: string; email: string; organization?: string; role?: string; password?: string }) => {
-      if (isSupabaseConfigured()) {
-        const { data, error } = await getSupabaseClient().auth.signUp({
-          email: payload.email.trim(),
-          password: payload.password || '',
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: {
-              full_name: payload.name.trim(),
-              organization: payload.organization?.trim() || 'Independent Team',
-              role: payload.role?.trim() || 'Product Builder',
-            },
-          },
-        });
-        if (error) throw error;
-        if (!data.session || !data.user) {
-          pushToast({
-            type: 'info',
-            title: 'Confirm your email',
-            description: 'Open the confirmation email, then sign in to save SRS documents to your account.',
-          });
-          return false;
-        }
-        const nextUser = userProfileFromSupabase(data.user);
-        setUser(nextUser);
-        saveUser(nextUser);
-        pushToast({ type: 'success', title: 'Account created', description: 'Your SRS documents will be saved to your account.' });
-        return true;
-      }
-      const nextUser: UserProfile = {
-        id: makeId('usr'),
-        name: payload.name.trim(),
+  const signUp = useCallback(
+    async (payload: { name: string; email: string; organization?: string; role?: string; password: string }) => {
+      const { data, error } = await getSupabaseClient().auth.signUp({
         email: payload.email.trim(),
-        organization: payload.organization?.trim() || 'Independent Team',
-        role: payload.role?.trim() || 'Product Builder',
-        isDemo: true,
-        createdAt: new Date().toISOString(),
-      };
-      setUser(nextUser);
-      saveUser(nextUser);
-      pushToast({
-        type: 'success',
-        title: 'Demo account created',
-        description: 'Your projects are saved locally in this browser.',
+        password: payload.password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: {
+            full_name: payload.name.trim(),
+            organization: payload.organization?.trim() || 'Independent Team',
+            role: payload.role?.trim() || 'Product Builder',
+          },
+        },
       });
+      if (error) throw error;
+      if (!data.session || !data.user) {
+        pushToast({
+          type: 'info',
+          title: 'Confirm your email',
+          description: 'Open the confirmation email, then sign in to access your private workspace.',
+        });
+        return false;
+      }
+      pushToast({ type: 'success', title: 'Account created', description: 'Your private workspace is ready.' });
       return true;
     },
     [pushToast]
   );
 
   const loginWithGoogle = useCallback(async () => {
-    if (!isSupabaseConfigured()) {
-      throw new Error('Google sign-in needs the Supabase URL and publishable key to be configured.');
-    }
     const { error } = await getSupabaseClient().auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: window.location.origin },
@@ -358,18 +357,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
   }, []);
 
-  const logoutDemo = useCallback(async () => {
-    if (isSupabaseConfigured() && user && !user.isDemo) {
-      const { error } = await getSupabaseClient().auth.signOut();
-      if (error) pushToast({ type: 'error', title: 'Could not sign out', description: error.message });
-    }
-    setUser(null);
-    saveUser(null);
-    pushToast({ type: 'info', title: 'Signed out', description: 'Your saved documents remain available.' });
-  }, [pushToast, user]);
+  const logout = useCallback(async () => {
+    const { error } = await getSupabaseClient().auth.signOut();
+    if (error) throw error;
+    pushToast({ type: 'info', title: 'Signed out' });
+  }, [pushToast]);
 
   const sendPasswordReset = useCallback(async (email: string) => {
-    if (!isSupabaseConfigured()) return;
     const { error } = await getSupabaseClient().auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
     });
@@ -377,31 +371,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const completePasswordReset = useCallback(async (password: string) => {
-    if (!isSupabaseConfigured()) throw new Error('Password reset is unavailable in demo mode.');
     const { error } = await getSupabaseClient().auth.updateUser({ password });
     if (error) throw error;
   }, []);
 
-  const updateProfile = useCallback(
-    (updates: Partial<Pick<UserProfile, 'name' | 'email' | 'role' | 'organization'>>) => {
-      setUser((prev) => {
-        const base = prev || DEMO_USER;
-        const updated = { ...base, ...updates };
-        saveUser(updated);
-        if (isSupabaseConfigured() && !updated.isDemo) {
-          void getSupabaseClient().auth.updateUser({
-            email: updates.email,
-            data: { full_name: updated.name, role: updated.role, organization: updated.organization },
-          }).then(({ error }) => {
-            if (error) pushToast({ type: 'error', title: 'Could not sync profile', description: error.message });
-          });
-        }
-        return updated;
-      });
-      pushToast({ type: 'success', title: 'Profile updated' });
-    },
-    [pushToast]
-  );
+  const updateProfile = useCallback(async (
+    updates: Partial<Pick<UserProfile, 'name' | 'email' | 'role' | 'organization'>>
+  ) => {
+    const currentUser = user;
+    if (!currentUser) throw new Error('Sign in before updating your profile.');
+    const data: { full_name: string; role: string; organization: string } = {
+      full_name: updates.name ?? currentUser.name,
+      role: updates.role ?? currentUser.role,
+      organization: updates.organization ?? currentUser.organization,
+    };
+    const attributes = updates.email ? { email: updates.email.trim(), data } : { data };
+    const { data: result, error } = await getSupabaseClient().auth.updateUser(attributes);
+    if (error) throw error;
+    if (result.user) setUser(userProfileFromSupabase(result.user));
+    pushToast({ type: 'success', title: 'Profile updated' });
+  }, [pushToast, user]);
 
   const setTheme = useCallback((theme: ThemeMode) => {
     setSettings((prev) => ({ ...prev, theme }));
@@ -412,8 +401,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setActiveProjectId = useCallback((id: string) => {
+    if (!remoteUserId || currentUserIdRef.current !== remoteUserId || workspaceUserId !== remoteUserId || workspaceLoading) return;
     setActiveProjectIdState(id);
-  }, []);
+  }, [remoteUserId, workspaceLoading, workspaceUserId]);
 
   const createBlankProject = useCallback(
     (overrides?: Partial<ProjectData>): ProjectData => {
@@ -424,7 +414,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         description: '',
         type: 'Web Application',
         category: 'SaaS / Productivity',
-        owner: user?.name || DEMO_USER.name,
+        owner: user?.name || '',
         version: '1.0',
         creationDate: todayIsoDate(),
         updatedAt: now,
@@ -476,6 +466,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const upsertProject = useCallback(
     (project: ProjectData, logLabel?: string): ProjectData => {
+      if (!remoteUserId || currentUserIdRef.current !== remoteUserId || workspaceUserId !== remoteUserId || workspaceLoading) {
+        return project;
+      }
       const updated = { ...project, updatedAt: new Date().toISOString() };
       let existed = false;
       setProjects((prev) => {
@@ -498,15 +491,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       return updated;
     },
-    [addActivity]
+    [addActivity, remoteUserId, workspaceLoading, workspaceUserId]
   );
 
   const deleteProject = useCallback(
     (projectId: string) => {
+      if (!remoteUserId || currentUserIdRef.current !== remoteUserId || workspaceUserId !== remoteUserId || workspaceLoading) return;
       setProjects((prev) => prev.filter((p) => p.id !== projectId));
       setActiveProjectIdState((prev) => (prev === projectId ? '' : prev));
     },
-    []
+    [remoteUserId, workspaceLoading, workspaceUserId]
   );
 
   const reportDocumentError = useCallback((title: string, error: unknown) => {
@@ -514,26 +508,58 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [pushToast]);
 
   const saveDocumentLocally = useCallback((doc: SRSDocument) => {
+    if (!remoteUserId || currentUserIdRef.current !== remoteUserId) return;
+    const ownerId = remoteUserId;
     const next = [doc, ...localDocumentsRef.current.filter((item) => item.id !== doc.id)];
     localDocumentsRef.current = next;
-    saveDocuments(next);
+    saveDocuments(ownerId, next);
     setLocalDocuments(next);
     setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== doc.id)]);
-  }, []);
+  }, [remoteUserId]);
 
   const removeLocalDocument = useCallback((id: string) => {
+    if (!remoteUserId || currentUserIdRef.current !== remoteUserId) return;
+    const ownerId = remoteUserId;
     const next = localDocumentsRef.current.filter((item) => item.id !== id);
     localDocumentsRef.current = next;
-    saveDocuments(next);
+    saveDocuments(ownerId, next);
     setLocalDocuments(next);
     setDocuments((prev) => prev.filter((item) => item.id !== id));
-  }, []);
+  }, [remoteUserId]);
+
+  const importLegacyWorkspace = useCallback(() => {
+    if (!remoteUserId || workspaceUserId !== remoteUserId || workspaceLoading) return;
+    const accepted = window.confirm(
+      'These older browser records have no account owner. Import them only if they belong to you. The original browser copies will be kept as a recovery copy.'
+    );
+    if (!accepted) return;
+    try {
+      const migrated = claimLegacyWorkspace(remoteUserId);
+      localDocumentsRef.current = migrated.documents;
+      setProjects(migrated.projects);
+      setLocalDocuments(migrated.documents);
+      setDocuments((prev) => {
+        const merged = new Map(migrated.documents.map((doc) => [doc.id, doc]));
+        for (const doc of prev) merged.set(doc.id, doc);
+        return [...merged.values()];
+      });
+      setActivities(migrated.activities);
+      setSettings(migrated.settings);
+      setActiveProjectIdState(migrated.projects.some((project) => project.id === migrated.activeProjectId)
+        ? migrated.activeProjectId
+        : migrated.projects[0]?.id || '');
+      setLegacyWorkspaceAvailable(false);
+      pushToast({ type: 'success', title: 'Browser workspace imported', description: 'The old records were copied into this account. Original browser data was retained.' });
+    } catch (error) {
+      pushToast({ type: 'error', title: 'Could not import browser workspace', description: errorMessage(error) });
+    }
+  }, [pushToast, remoteUserId, workspaceLoading, workspaceUserId]);
 
   const pendingLocalDocuments = localDocuments.filter((local) => !remoteDocumentIdsRef.current.has(local.id));
   const importLocalDocuments = useCallback(async () => {
     if (importingRef.current || documentsLoading || documentsError) return;
-    if (!remoteUserId) {
-      pushToast({ type: 'warning', title: 'Sign in to Supabase to sync documents' });
+    if (!remoteUserId || workspaceUserId !== remoteUserId || workspaceLoading) {
+      pushToast({ type: 'warning', title: 'Sign in to sync documents' });
       return;
     }
     const pending = localDocuments.filter((local) => !remoteDocumentIdsRef.current.has(local.id));
@@ -544,6 +570,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       for (const doc of pending) {
         await queueDocumentWrite(() => createSrsDocument(doc, remoteUserId));
+        if (currentUserIdRef.current !== remoteUserId) return;
         remoteDocumentIdsRef.current.add(doc.id);
         setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== doc.id)]);
         imported += 1;
@@ -555,14 +582,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       importingRef.current = false;
       setImportingDocuments(false);
     }
-  }, [documentsError, documentsLoading, localDocuments, pushToast, remoteUserId, reportDocumentError]);
+  }, [documentsError, documentsLoading, localDocuments, pushToast, remoteUserId, reportDocumentError, workspaceLoading, workspaceUserId]);
 
   const fetchDocument = useCallback(async (id: string): Promise<SRSDocument | null> => {
     await documentWrites;
+    if (!remoteUserId || currentUserIdRef.current !== remoteUserId) return null;
     const local = () => localDocumentsRef.current.find((item) => item.id === id) ?? null;
-    if (!remoteUserId) return local();
     try {
       const doc = await fetchSrsDocument(id, remoteUserId);
+      if (currentUserIdRef.current !== remoteUserId) return null;
       if (doc) {
         remoteDocumentIdsRef.current.add(doc.id);
         saveDocumentLocally(doc);
@@ -579,6 +607,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const generateDocumentFromProject = useCallback(
     async (project: ProjectData): Promise<SRSDocument | null> => {
+      if (!remoteUserId || currentUserIdRef.current !== remoteUserId) {
+        reportDocumentError('Sign in required', new Error('Sign in to save projects and documents.'));
+        return null;
+      }
       if (generatingRef.current) return null;
       generatingRef.current = true;
       setDocumentGenerating(true);
@@ -591,7 +623,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         let savedLocally = false;
         let remoteSaveError: unknown;
         try {
-          if (!remoteUserId) throw new Error('Sign in with a Supabase account to sync this document.');
+          if (currentUserIdRef.current !== remoteUserId) return null;
           await queueDocumentWrite(() => createSrsDocument(doc, remoteUserId));
         } catch (error) {
           savedLocally = true;
@@ -628,21 +660,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const saveDocument = useCallback(
     async (doc: SRSDocument, logActivity = false): Promise<boolean> => {
+      if (!remoteUserId || currentUserIdRef.current !== remoteUserId) return false;
       const updated = { ...doc, updatedAt: new Date().toISOString() };
-      if (!remoteUserId) {
-        saveDocumentLocally(updated);
-        if (logActivity) {
-          addActivity({
-            type: 'edited',
-            documentId: updated.id,
-            title: `Updated ${updated.projectName} SRS`,
-            detail: `Version ${updated.version} · ${updated.status}`,
-          });
-        }
-        return true;
-      }
       try {
         await queueDocumentWrite(() => updateSrsDocument(updated, remoteUserId));
+        if (currentUserIdRef.current !== remoteUserId) return false;
       } catch (error) {
         const alreadyLocal = localDocumentsRef.current.some((item) => item.id === updated.id);
         saveDocumentLocally(updated);
@@ -690,6 +712,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const duplicateDocument = useCallback(
     async (docId: string): Promise<SRSDocument | null> => {
+      if (!remoteUserId || currentUserIdRef.current !== remoteUserId) return null;
       const source = documents.find((d) => d.id === docId);
       if (!source) return null;
       const now = new Date().toISOString();
@@ -708,8 +731,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         })),
       };
       try {
-        if (!remoteUserId) throw new Error('Sign in with a Supabase account to sync documents.');
         await queueDocumentWrite(() => createSrsDocument(copy, remoteUserId));
+        if (currentUserIdRef.current !== remoteUserId) return null;
         remoteDocumentIdsRef.current.add(copy.id);
       } catch (error) {
         pushToast({
@@ -733,14 +756,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const deleteDocument = useCallback(
     async (docId: string): Promise<boolean> => {
+      if (!remoteUserId || currentUserIdRef.current !== remoteUserId) return false;
       const target = documents.find((d) => d.id === docId);
-      if (!remoteUserId) {
-        removeLocalDocument(docId);
-        pushToast({ type: 'info', title: 'Document deleted from this browser' });
-        return true;
-      }
       try {
         await queueDocumentWrite(() => deleteSrsDocument(docId, remoteUserId));
+        if (currentUserIdRef.current !== remoteUserId) return false;
       } catch (error) {
         if (!localDocumentsRef.current.some((item) => item.id === docId)) {
           reportDocumentError('Could not delete document', error);
@@ -772,6 +792,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const recordExport = useCallback(
     (doc: SRSDocument, format: 'pdf' | 'docx') => {
+      if (!remoteUserId || currentUserIdRef.current !== remoteUserId || workspaceUserId !== remoteUserId || workspaceLoading) return;
       addActivity({
         type: 'exported',
         documentId: doc.id,
@@ -786,11 +807,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
       }
     },
-    [addActivity, pushToast, settings.notifyOnExport]
+    [addActivity, pushToast, remoteUserId, settings.notifyOnExport, workspaceLoading, workspaceUserId]
   );
 
-  const resetDemoWorkspace = useCallback(() => {
-    clearAllDemoData();
+  const resetWorkspace = useCallback(() => {
+    if (!remoteUserId || workspaceUserId !== remoteUserId || workspaceLoading) return;
+    clearUserWorkspace(remoteUserId);
     localDocumentsRef.current = [];
     remoteDocumentIdsRef.current.clear();
     setLocalDocuments([]);
@@ -798,7 +820,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setActivities([]);
     setActiveProjectIdState('');
     pushToast({ type: 'info', title: 'Local workspace data cleared' });
-  }, [pushToast]);
+  }, [pushToast, remoteUserId, workspaceLoading, workspaceUserId]);
 
   const activeProject = projects.find((p) => p.id === activeProjectId) || projects[0] || null;
 
@@ -807,12 +829,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         authLoading,
+        workspaceLoading,
         projects,
         documents,
         documentsLoading,
         documentsError,
         documentGenerating,
         pendingLocalDocuments: pendingLocalDocuments.length,
+        legacyWorkspaceAvailable,
+        importLegacyWorkspace,
         importingDocuments,
         importLocalDocuments,
         reloadDocuments,
@@ -823,10 +848,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         activeProject,
         serverAIConfigured,
         toasts,
-        loginDemo,
+        signInWithPassword,
         loginWithGoogle,
-        signupDemo,
-        logoutDemo,
+        signUp,
+        logout,
         sendPasswordReset,
         completePasswordReset,
         updateProfile,
@@ -842,7 +867,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         duplicateDocument,
         deleteDocument,
         recordExport,
-        resetDemoWorkspace,
+        resetWorkspace,
         pushToast,
         dismissToast,
       }}

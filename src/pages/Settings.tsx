@@ -16,7 +16,9 @@ export default function Settings() {
     updateProfile,
     setTheme,
     updateSettings,
-    resetDemoWorkspace,
+    resetWorkspace,
+    legacyWorkspaceAvailable,
+    importLegacyWorkspace,
     pushToast,
   } = useApp();
 
@@ -26,18 +28,22 @@ export default function Settings() {
   const [organization, setOrganization] = useState(user?.organization || '');
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
       pushToast({ type: 'error', title: 'Name is required.' });
       return;
     }
-    updateProfile({
-      name: name.trim(),
-      email: email.trim(),
-      role: role.trim(),
-      organization: organization.trim(),
-    });
+    try {
+      await updateProfile({
+        name: name.trim(),
+        email: email.trim(),
+        role: role.trim(),
+        organization: organization.trim(),
+      });
+    } catch (error) {
+      pushToast({ type: 'error', title: 'Could not update profile', description: error instanceof Error ? error.message : 'Please try again.' });
+    }
   };
 
   return (
@@ -138,6 +144,22 @@ export default function Settings() {
           </div>
         </section>
 
+        {legacyWorkspaceAvailable && (
+          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-700/60 dark:bg-amber-900/20">
+            <h2 className="text-sm font-bold text-[#09192F] dark:text-white">Unassigned browser data</h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#5B6472] dark:text-slate-300">
+              Older browser data has no account owner. Import it only if it belongs to you. The original records will be kept as a recovery copy.
+            </p>
+            <button
+              type="button"
+              onClick={importLegacyWorkspace}
+              className="mt-4 rounded-xl bg-[#09192F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F]"
+            >
+              Review and import my browser data
+            </button>
+          </section>
+        )}
+
         <section className="rounded-2xl border border-[#EBEAE6] bg-white p-6 dark:border-slate-600/80 dark:bg-[#2A374C]">
           <h2 className="text-sm font-bold text-[#09192F] dark:text-white">Preferences</h2>
 
@@ -201,7 +223,7 @@ export default function Settings() {
         confirmLabel="Clear Data"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {
-          resetDemoWorkspace();
+          resetWorkspace();
           setConfirmReset(false);
         }}
       />

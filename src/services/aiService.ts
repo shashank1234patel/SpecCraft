@@ -18,6 +18,32 @@ export interface AIStatusResponse {
   provider: string;
 }
 
+export type ProjectAnalysisSection = 'overview' | 'requirements' | 'architecture';
+export type ProjectAnalysisRequestState = 'pending' | 'generating' | 'completed' | 'failed';
+export interface ProjectAnalysisSectionProgress {
+  status: ProjectAnalysisRequestState;
+  error?: string;
+}
+export type ProjectAnalysisProgress = Record<ProjectAnalysisSection, ProjectAnalysisSectionProgress>;
+
+export const PROJECT_ANALYSIS_SECTIONS: Array<{ id: ProjectAnalysisSection; label: string }> = [
+  { id: 'overview', label: 'Project overview and user roles' },
+  { id: 'requirements', label: 'Functional and non-functional requirements' },
+  { id: 'architecture', label: 'Architecture, security, and technology stack' },
+];
+
+export function createProjectAnalysisProgress(): ProjectAnalysisProgress {
+  return Object.fromEntries(
+    PROJECT_ANALYSIS_SECTIONS.map(({ id }) => [id, { status: 'pending' as const }])
+  ) as ProjectAnalysisProgress;
+}
+
+export function createCompletedProjectAnalysisProgress(): ProjectAnalysisProgress {
+  return Object.fromEntries(
+    PROJECT_ANALYSIS_SECTIONS.map(({ id }) => [id, { status: 'completed' as const }])
+  ) as ProjectAnalysisProgress;
+}
+
 export async function checkServerAIStatus(): Promise<AIStatusResponse> {
   try {
     const res = await fetch('/api/ai/status');
@@ -829,15 +855,81 @@ function offlineAnalyzeFullProject(input: FullProjectIdeaInput): FullProjectAnal
   );
 }
 
+export function createProjectAnalysisDraft(input: FullProjectIdeaInput): FullProjectAnalysis {
+  return normalizeFullAnalysis({}, input);
+}
+
+export function mergeProjectAnalysis(
+  previous: FullProjectAnalysis,
+  partial: Partial<FullProjectAnalysis>,
+  input: FullProjectIdeaInput
+): FullProjectAnalysis {
+  const normalized = normalizeFullAnalysis(partial as RawFullProjectAnalysis, input);
+  const merged = { ...previous } as FullProjectAnalysis & Record<string, unknown>;
+  for (const key of Object.keys(partial)) {
+    merged[key] = normalized[key as keyof FullProjectAnalysis];
+  }
+  return merged;
+}
+
+export async function analyzeProjectSection(
+  input: FullProjectIdeaInput,
+  section: ProjectAnalysisSection
+): Promise<Partial<FullProjectAnalysis>> {
+  const response = await postJson<{ result: Partial<FullProjectAnalysis> }>('/api/ai/analyze-project-section', {
+    section,
+    input,
+  });
+  return response.result || {};
+}
+
+export interface ProjectAnalysisCallbacks {
+  onStatus?: (section: ProjectAnalysisSection, progress: ProjectAnalysisSectionProgress) => void;
+  onResult?: (
+    analysis: FullProjectAnalysis,
+    section?: ProjectAnalysisSection,
+    partial?: Partial<FullProjectAnalysis>
+  ) => void;
+}
+
 export async function analyzeFullProjectIdea(
   input: FullProjectIdeaInput,
-  mode: AIMode
-): Promise<{ result: FullProjectAnalysis; source: AIMode }> {
+  mode: AIMode,
+  callbacks: ProjectAnalysisCallbacks = {}
+): Promise<{ result: FullProjectAnalysis; source: AIMode; sectionProgress: ProjectAnalysisProgress }> {
+  const sectionProgress = createProjectAnalysisProgress();
+  const updateStatus = (section: ProjectAnalysisSection, progress: ProjectAnalysisSectionProgress) => {
+    sectionProgress[section] = progress;
+    callbacks.onStatus?.(section, progress);
+  };
+
   if (mode === 'demo') {
-    await new Promise((r) => setTimeout(r, 600));
-    return { result: offlineAnalyzeFullProject(input), source: 'demo' };
+    const result = offlineAnalyzeFullProject(input);
+    callbacks.onResult?.(result);
+    for (const { id } of PROJECT_ANALYSIS_SECTIONS) updateStatus(id, { status: 'completed' });
+    return { result, source: 'demo', sectionProgress };
   }
-  const response = await postJson<{ result: Partial<FullProjectAnalysis> }>('/api/ai/analyze-project-full', input);
-  return { result: normalizeFullAnalysis(response.result || {}, input), source: 'live' };
+
+  let result = createProjectAnalysisDraft(input);
+  let nextIndex = 0;
+  const worker = async () => {
+    while (true) {
+      const section = PROJECT_ANALYSIS_SECTIONS[nextIndex++]?.id;
+      if (!section) return;
+      updateStatus(section, { status: 'generating' });
+      try {
+        const partial = await analyzeProjectSection(input, section);
+        result = mergeProjectAnalysis(result, partial, input);
+        callbacks.onResult?.(result, section, partial);
+        updateStatus(section, { status: 'completed' });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Section analysis failed.';
+        updateStatus(section, { status: 'failed', error: message });
+      }
+    }
+  };
+
+  await Promise.all([worker(), worker()]);
+  return { result, source: 'live', sectionProgress };
 }
 

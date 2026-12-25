@@ -130,7 +130,7 @@ export default async function handler(req, res) {
           required: ['projectName', 'projectType', 'category', 'overview', 'purpose', 'objectives', 'scopeIncluded', 'scopeExcluded', 'targetAudience', 'userRoles', 'mainFeatures', 'functionalRequirements', 'nonFunctionalRequirements', 'recommendations', 'systemArchitecture', 'hardwareRequirements', 'softwareRequirements', 'deploymentSummary', 'futureEnhancements', 'assumptions', 'conflictsDetected', 'followUpQuestions'],
         },
       },
-    }, { timeout_ms: 55_000, retries: 0 });
+    }, { timeout_ms: 55_000, retries: { strategy: 'none' } });
 
     if (interaction.status === 'incomplete' || !interaction.output_text?.trim()) {
       return res.status(502).json({ error: 'Gemini returned an incomplete project analysis. Please try again.' });

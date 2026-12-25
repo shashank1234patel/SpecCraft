@@ -18,6 +18,11 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { AnalysisProgress } from './AnalysisProgress';
+import type {
+  ProjectAnalysisProgress,
+  ProjectAnalysisSection,
+} from '../services/aiService';
 import type {
   AIMode,
   FullProjectAnalysis,
@@ -38,6 +43,10 @@ type RegenerableField =
 interface ProjectReviewStepProps {
   analysis: FullProjectAnalysis;
   source: AIMode;
+  sectionProgress: ProjectAnalysisProgress;
+  retryingSection: ProjectAnalysisSection | null;
+  onRetrySection: (section: ProjectAnalysisSection) => void;
+  analysisBusy: boolean;
   regeneratingKey: string | null;
   onChange: (next: FullProjectAnalysis) => void;
   onBackToIdea: () => void;
@@ -110,12 +119,17 @@ function AccordionHeader({
 export function ProjectReviewStep({
   analysis,
   source,
+  sectionProgress,
+  retryingSection,
+  onRetrySection,
+  analysisBusy,
   regeneratingKey,
   onChange,
   onBackToIdea,
   onGenerateSRS,
   onRegenerateField,
 }: ProjectReviewStepProps) {
+  const allSectionsComplete = Object.values(sectionProgress).every((item) => item.status === 'completed');
   // Simple accordion open states — keep default super clean & scannable
   const [openSummary, setOpenSummary] = useState(true);
   const [openTech, setOpenTech] = useState(true);
@@ -244,7 +258,8 @@ export function ProjectReviewStep({
             <button
               type="button"
               onClick={onBackToIdea}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#09192F] transition-colors hover:bg-[#F3F2EE] dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+              disabled={analysisBusy}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#09192F] transition-colors hover:bg-[#F3F2EE] disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Edit Idea</span>
@@ -252,7 +267,9 @@ export function ProjectReviewStep({
             <button
               type="button"
               onClick={onGenerateSRS}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#09192F] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
+              disabled={!allSectionsComplete}
+              title={!allSectionsComplete ? 'Complete or retry all analysis sections first.' : undefined}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#09192F] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#132C4E] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
             >
               <FileText className="h-3.5 w-3.5" />
               <span>Generate SRS</span>
@@ -288,6 +305,12 @@ export function ProjectReviewStep({
           </div>
         </div>
       </div>
+
+      <AnalysisProgress
+        progress={sectionProgress}
+        onRetry={onRetrySection}
+        retryingSection={retryingSection}
+      />
 
       {/* Gentle conflict note if any */}
       {analysis.conflictsDetected.length > 0 && (
@@ -1327,7 +1350,8 @@ export function ProjectReviewStep({
         <button
           type="button"
           onClick={onBackToIdea}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-4 py-2.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200"
+          disabled={analysisBusy}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#EBEAE6] bg-white px-4 py-2.5 text-xs font-semibold text-[#09192F] hover:bg-[#F3F2EE] disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Idea</span>
@@ -1335,7 +1359,9 @@ export function ProjectReviewStep({
         <button
           type="button"
           onClick={onGenerateSRS}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#09192F] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132C4E] dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
+          disabled={!allSectionsComplete}
+          title={!allSectionsComplete ? 'Complete or retry all analysis sections first.' : undefined}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#09192F] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132C4E] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-amber-500 dark:text-[#09192F] dark:hover:bg-amber-400"
         >
           <span>Generate Complete SRS Document</span>
           <ArrowRight className="h-4 w-4" />

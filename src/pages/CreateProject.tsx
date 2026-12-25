@@ -3,7 +3,6 @@ import {
   Check,
   CheckCircle2,
   Plus,
-  RefreshCw,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -12,8 +11,18 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardShell } from '../components/DashboardShell';
 import { ProgressBar } from '../components/ProgressBar';
 import { ProjectReviewStep } from '../components/ProjectReviewStep';
+import { AnalysisProgress } from '../components/AnalysisProgress';
 import { useApp } from '../context/AppContext';
-import { analyzeFullProjectIdea, regenerateSectionWithAI } from '../services/aiService';
+import {
+  analyzeFullProjectIdea,
+  analyzeProjectSection,
+  createCompletedProjectAnalysisProgress,
+  createProjectAnalysisDraft,
+  createProjectAnalysisProgress,
+  mergeProjectAnalysis,
+  regenerateSectionWithAI,
+} from '../services/aiService';
+import type { ProjectAnalysisProgress, ProjectAnalysisSection } from '../services/aiService';
 import type {
   AIMode,
   FullProjectAnalysis,
@@ -33,13 +42,6 @@ const USER_OPTIONS = [
   'Employees',
   'General Public',
   'Other',
-];
-
-const ANALYSIS_STAGES = [
-  'Understanding your project idea and goals',
-  'Identifying user roles, permissions, and key features',
-  'Applying your technology choices or requested recommendations',
-  'Writing functional, non-functional, and security requirements',
 ];
 
 const INPUT_CLS =
@@ -298,8 +300,11 @@ export default function CreateProject() {
   const [newUserRole, setNewUserRole] = useState('');
   const [formError, setFormError] = useState('');
 
-  // Step 2 — Analysis loading state
-  const [stageIndex, setStageIndex] = useState(0);
+  const [analysisProgress, setAnalysisProgress] = useState<ProjectAnalysisProgress>(createProjectAnalysisProgress);
+  const [retryingSection, setRetryingSection] = useState<ProjectAnalysisSection | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const analysisRequestRef = useRef(false);
+  const retryRequestRef = useRef(false);
 
   // Step 3 — Generated / Editable review state
   const [analysis, setAnalysis] = useState<FullProjectAnalysis | null>(null);
@@ -337,19 +342,10 @@ export default function CreateProject() {
     if (cloned.architecture || cloned.functionalRequirements.length > 0) {
       setAnalysis(projectToAnalysis(cloned));
       setAnalysisSource(cloned.architecture?.source || 'demo');
+      setAnalysisProgress(createCompletedProjectAnalysisProgress());
       setStep(2);
     }
   }, [existingId, projects]);
-
-  // Animate progress checklist while analyzing
-  useEffect(() => {
-    if (step !== 1) return;
-    setStageIndex(0);
-    const timer = window.setInterval(() => {
-      setStageIndex((prev) => (prev < ANALYSIS_STAGES.length - 1 ? prev + 1 : prev));
-    }, 1100);
-    return () => window.clearInterval(timer);
-  }, [step]);
 
   const toggleTargetUser = (label: string) => {
     setIdea((prev) => {
@@ -376,6 +372,7 @@ export default function CreateProject() {
   };
 
   const handleAnalyze = async (modeOverride?: AIMode) => {
+    if (analysisRequestRef.current) return;
     const modeToUse = modeOverride || effectiveMode;
     if (idea.description.trim().length < 10) {
       setFormError('Please describe your project idea in a sentence or two (at least 10 characters).');
@@ -390,22 +387,47 @@ export default function CreateProject() {
       return;
     }
     setFormError('');
+    analysisRequestRef.current = true;
+    setIsAnalyzing(true);
+    setAnalysis(createProjectAnalysisDraft(idea));
+    setAnalysisSource(modeToUse);
+    setAnalysisProgress(createProjectAnalysisProgress());
     setStep(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     try {
-      const { result, source } = await analyzeFullProjectIdea(idea, modeToUse);
-      setAnalysis(result);
-      setAnalysisSource(source);
-      setStep(2);
-      pushToast({
-        type: 'success',
-        title: source === 'live' ? 'AI analysis complete' : 'Demo analysis ready',
-        description:
-          source === 'live'
-            ? 'Review your recommended tech stack and requirements.'
-            : 'Offline template generated. Switch to Live AI for tailored Gemini analysis.',
+      const { source, sectionProgress } = await analyzeFullProjectIdea(idea, modeToUse, {
+        onStatus: (section, progress) => {
+          setAnalysisProgress((previous) => ({ ...previous, [section]: progress }));
+        },
+        onResult: (partialResult, _section, partial) => {
+          setAnalysis((previous) => previous && partial
+            ? mergeProjectAnalysis(previous, partial, idea)
+            : partialResult);
+          setStep(2);
+        },
       });
+      setAnalysisSource(source);
+      setAnalysisProgress(sectionProgress);
+      const completedCount = Object.values(sectionProgress).filter((item) => item.status === 'completed').length;
+      const failedCount = Object.values(sectionProgress).filter((item) => item.status === 'failed').length;
+      if (completedCount > 0) setStep(2);
+      if (failedCount > 0) {
+        pushToast({
+          type: 'warning',
+          title: `${failedCount} analysis section${failedCount === 1 ? '' : 's'} need a retry`,
+          description: 'Completed sections are saved. Retry only the failed section from the review screen.',
+        });
+      } else {
+        pushToast({
+          type: 'success',
+          title: source === 'live' ? 'AI analysis complete' : 'Demo analysis ready',
+          description:
+            source === 'live'
+              ? 'All analysis sections are ready to review.'
+              : 'Offline template generated. Switch to Live AI for tailored Gemini analysis.',
+        });
+      }
     } catch (err) {
       setStep(0);
       const message = err instanceof Error ? err.message : 'Unable to analyze your project right now.';
@@ -415,6 +437,28 @@ export default function CreateProject() {
         title: 'Analysis failed',
         description: message,
       });
+    } finally {
+      analysisRequestRef.current = false;
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleRetryAnalysisSection = async (section: ProjectAnalysisSection) => {
+    if (!analysis || retryRequestRef.current || analysisRequestRef.current) return;
+    retryRequestRef.current = true;
+    setRetryingSection(section);
+    setAnalysisProgress((previous) => ({ ...previous, [section]: { status: 'generating' } }));
+    try {
+      const partial = await analyzeProjectSection(idea, section);
+      setAnalysis((previous) => previous ? mergeProjectAnalysis(previous, partial, idea) : previous);
+      setAnalysisProgress((previous) => ({ ...previous, [section]: { status: 'completed' } }));
+      setStep(2);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Section analysis failed.';
+      setAnalysisProgress((previous) => ({ ...previous, [section]: { status: 'failed', error: message } }));
+    } finally {
+      retryRequestRef.current = false;
+      setRetryingSection(null);
     }
   };
 
@@ -767,40 +811,19 @@ export default function CreateProject() {
             <Sparkles className="h-8 w-8 animate-pulse text-[#F59E0B]" />
           </div>
           <h2 className="text-xl font-bold text-[#09192F] dark:text-white">
-            Analyzing your project idea...
+            Building your project analysis...
           </h2>
           <p className="mt-1.5 text-sm text-[#5B6472] dark:text-slate-400">
             {effectiveMode === 'live'
-              ? 'SpecCraft AI is structuring roles and requirements around your technology choice.'
+              ? 'Completed sections appear in the review as soon as Gemini returns them.'
               : 'Preparing your offline demo analysis and starter SRS structure.'}
           </p>
-
-          <div className="mt-7 space-y-2.5 text-left">
-            {ANALYSIS_STAGES.map((label, idx) => {
-              const isDone = idx < stageIndex;
-              const isCurrent = idx === stageIndex;
-              return (
-                <div
-                  key={label}
-                  className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-xs font-medium transition-colors ${
-                    isCurrent
-                      ? 'border-[#F7CE8A] bg-[#FFF8EB] text-[#09192F] dark:border-amber-700/60 dark:bg-amber-900/30 dark:text-amber-100'
-                      : isDone
-                      ? 'border-[#D4ECD9] bg-[#F2FBF4] text-[#2B7A3E] dark:border-emerald-700/60 dark:bg-emerald-900/25 dark:text-emerald-300'
-                      : 'border-[#EBEAE6] bg-[#F7F7F5] text-[#8C93A0] dark:border-slate-600/80 dark:bg-slate-700/40 dark:text-slate-400'
-                  }`}
-                >
-                  {isDone ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2B7A3E] dark:text-emerald-400" />
-                  ) : isCurrent ? (
-                    <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-[#F59E0B]" />
-                  ) : (
-                    <span className="h-4 w-4 shrink-0 rounded-full border border-[#D7D5CE] dark:border-slate-500" />
-                  )}
-                  <span>{label}</span>
-                </div>
-              );
-            })}
+          <div className="mt-7 text-left">
+            <AnalysisProgress
+              progress={analysisProgress}
+              onRetry={handleRetryAnalysisSection}
+              retryingSection={retryingSection}
+            />
           </div>
         </div>
       )}
@@ -810,6 +833,10 @@ export default function CreateProject() {
         <ProjectReviewStep
           analysis={analysis}
           source={analysisSource}
+          sectionProgress={analysisProgress}
+          retryingSection={retryingSection}
+          onRetrySection={handleRetryAnalysisSection}
+          analysisBusy={isAnalyzing || retryingSection !== null}
           regeneratingKey={regeneratingKey}
           onChange={setAnalysis}
           onBackToIdea={() => setStep(0)}

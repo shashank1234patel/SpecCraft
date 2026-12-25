@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import analyzeProjectSectionHandler from './api/ai/analyze-project-section.js';
 
 dotenv.config();
 
@@ -53,6 +54,10 @@ async function createApp() {
       configured: client !== null,
       provider: client ? 'gemini-helium' : 'offline-template-only',
     });
+  });
+
+  app.post('/api/ai/analyze-project-section', (req: Request, res: Response) => {
+    return analyzeProjectSectionHandler(req, res);
   });
 
   app.post('/api/ai/analyze-idea', async (req: Request, res: Response) => {
@@ -351,7 +356,7 @@ async function createApp() {
             ],
           },
         },
-      }, { timeout_ms: 55_000, retries: 0 });
+      }, { timeout_ms: 55_000, retries: { strategy: 'none' } });
 
       const data = parseJsonSafe<Record<string, unknown>>(
         interaction.output_text,

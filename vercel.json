@@ -4,6 +4,9 @@
   "functions": {
     "api/ai/analyze-project-full.js": {
       "maxDuration": 60
+    },
+    "api/ai/analyze-project-section.js": {
+      "maxDuration": 60
     }
   },
   "rewrites": [

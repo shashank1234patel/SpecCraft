@@ -203,6 +203,11 @@ async function createApp() {
       const interaction = await ai.interactions.create({
         model: 'gemini-helium',
         store: false,
+        generation_config: {
+          max_output_tokens: 2048,
+          thinking_level: 'low',
+          temperature: 0.2,
+        },
         system_instruction: [
           'You are SpecCraft AI acting as a Senior Software Architect, Business Analyst, System Designer, Technical Consultant, and Software Requirement Engineer.',
           'Respect the project owner’s chosen technology-stack mode. When they provide a stack, preserve it exactly and do not substitute or add technologies as decisions. Explain compatibility concerns and ask before proposing a change. Recommend a stack only when they explicitly choose recommendations.',
@@ -346,7 +351,7 @@ async function createApp() {
             ],
           },
         },
-      });
+      }, { timeout_ms: 22_000, retries: 0 });
 
       const data = parseJsonSafe<Record<string, unknown>>(
         interaction.output_text,

@@ -66,6 +66,11 @@ export default async function handler(req, res) {
     const interaction = await ai.interactions.create({
       model: 'gemini-helium',
       store: false,
+      generation_config: {
+        max_output_tokens: 2048,
+        thinking_level: 'low',
+        temperature: 0.2,
+      },
       system_instruction: [
         'You are SpecCraft AI, a careful software requirements engineer. Produce a complete, practical SRS foundation as JSON.',
         'Keep user roles supplied by the owner. Add project-specific roles only when clearly implied, and never omit any supplied role.',
@@ -125,13 +130,19 @@ export default async function handler(req, res) {
           required: ['projectName', 'projectType', 'category', 'overview', 'purpose', 'objectives', 'scopeIncluded', 'scopeExcluded', 'targetAudience', 'userRoles', 'mainFeatures', 'functionalRequirements', 'nonFunctionalRequirements', 'recommendations', 'systemArchitecture', 'hardwareRequirements', 'softwareRequirements', 'deploymentSummary', 'futureEnhancements', 'assumptions', 'conflictsDetected', 'followUpQuestions'],
         },
       },
-    });
+    }, { timeout_ms: 22_000, retries: 0 });
 
+    if (interaction.status === 'incomplete' || !interaction.output_text?.trim()) {
+      return res.status(504).json({ error: 'AI analysis timed out. Please try again.' });
+    }
     const result = parseJson(interaction.output_text);
     return res.status(200).json({ result, source: 'gemini-helium' });
   } catch (error) {
     const detail = error instanceof Error ? error.message : 'Project analysis failed.';
     console.error('AI full project analysis error:', detail);
+    if (/timeout|timed out|deadline|abort/i.test(detail)) {
+      return res.status(504).json({ error: 'AI analysis timed out. Please try again.' });
+    }
     return res.status(502).json({ error: `Gemini AI request failed: ${detail}` });
   }
 }

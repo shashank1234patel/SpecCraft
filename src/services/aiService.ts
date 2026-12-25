@@ -837,7 +837,15 @@ export async function analyzeFullProjectIdea(
     await new Promise((r) => setTimeout(r, 600));
     return { result: offlineAnalyzeFullProject(input), source: 'demo' };
   }
-  const response = await postJson<{ result: Partial<FullProjectAnalysis> }>('/api/ai/analyze-project-full', input);
-  return { result: normalizeFullAnalysis(response.result || {}, input), source: 'live' };
+  try {
+    const response = await postJson<{ result: Partial<FullProjectAnalysis> }>('/api/ai/analyze-project-full', input);
+    return { result: normalizeFullAnalysis(response.result || {}, input), source: 'live' };
+  } catch (error) {
+    if (error instanceof Error && /timeout|timed out/i.test(error.message)) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      return { result: offlineAnalyzeFullProject(input), source: 'demo' };
+    }
+    throw error;
+  }
 }
 

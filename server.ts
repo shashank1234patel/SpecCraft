@@ -204,7 +204,7 @@ async function createApp() {
         model: 'gemini-helium',
         store: false,
         generation_config: {
-          max_output_tokens: 2048,
+          max_output_tokens: 4096,
           thinking_level: 'low',
           temperature: 0.2,
         },
@@ -351,7 +351,7 @@ async function createApp() {
             ],
           },
         },
-      }, { timeout_ms: 22_000, retries: 0 });
+      }, { timeout_ms: 55_000, retries: 0 });
 
       const data = parseJsonSafe<Record<string, unknown>>(
         interaction.output_text,

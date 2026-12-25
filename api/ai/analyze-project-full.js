@@ -67,7 +67,7 @@ export default async function handler(req, res) {
       model: 'gemini-helium',
       store: false,
       generation_config: {
-        max_output_tokens: 2048,
+        max_output_tokens: 4096,
         thinking_level: 'low',
         temperature: 0.2,
       },
@@ -130,10 +130,10 @@ export default async function handler(req, res) {
           required: ['projectName', 'projectType', 'category', 'overview', 'purpose', 'objectives', 'scopeIncluded', 'scopeExcluded', 'targetAudience', 'userRoles', 'mainFeatures', 'functionalRequirements', 'nonFunctionalRequirements', 'recommendations', 'systemArchitecture', 'hardwareRequirements', 'softwareRequirements', 'deploymentSummary', 'futureEnhancements', 'assumptions', 'conflictsDetected', 'followUpQuestions'],
         },
       },
-    }, { timeout_ms: 22_000, retries: 0 });
+    }, { timeout_ms: 55_000, retries: 0 });
 
     if (interaction.status === 'incomplete' || !interaction.output_text?.trim()) {
-      return res.status(504).json({ error: 'AI analysis timed out. Please try again.' });
+      return res.status(502).json({ error: 'Gemini returned an incomplete project analysis. Please try again.' });
     }
     const result = parseJson(interaction.output_text);
     return res.status(200).json({ result, source: 'gemini-helium' });

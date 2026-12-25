@@ -560,8 +560,8 @@ export function ProjectReviewStep({
       <div className="rounded-2xl border border-[#EBEAE6] bg-white p-5 dark:border-slate-600/80 dark:bg-[#2A374C]">
         <AccordionHeader
           icon={Cpu}
-          title="Recommended Tech Stack"
-          subtitle="Tap any card to see why AI picked it or make a change"
+          title="Technology Stack"
+          subtitle="Review your selected stack or AI recommendations. Edit or remove any item."
           isOpen={openTech}
           onToggle={() => setOpenTech((v) => !v)}
           rightSlot={

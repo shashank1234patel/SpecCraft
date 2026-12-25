@@ -2,8 +2,10 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  Plus,
   RefreshCw,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -36,7 +38,7 @@ const USER_OPTIONS = [
 const ANALYSIS_STAGES = [
   'Understanding your project idea and goals',
   'Identifying user roles, permissions, and key features',
-  'Selecting the best-fit technology stack for your project',
+  'Applying your technology choices or requested recommendations',
   'Writing functional, non-functional, and security requirements',
 ];
 
@@ -286,10 +288,14 @@ export default function CreateProject() {
     projectName: '',
     description: '',
     targetUsers: [],
+    additionalUsers: [],
     otherUser: '',
     mainPurpose: '',
     additionalInfo: '',
+    techStackMode: undefined,
+    techStackPreference: '',
   });
+  const [newUserRole, setNewUserRole] = useState('');
   const [formError, setFormError] = useState('');
 
   // Step 2 — Analysis loading state
@@ -315,9 +321,18 @@ export default function CreateProject() {
       projectName: cloned.name || '',
       description: cloned.description || '',
       targetUsers: [],
+      additionalUsers: cloned.userRoles.map((role) => role.name).filter(Boolean),
       otherUser: '',
       mainPurpose: cloned.objectives.purpose || '',
       additionalInfo: '',
+      techStackMode: 'specified',
+      techStackPreference: [
+        cloned.technical.frontend,
+        cloned.technical.backend,
+        cloned.technical.database,
+        cloned.technical.hosting,
+        cloned.technical.languages,
+      ].filter(Boolean).join(', '),
     });
     if (cloned.architecture || cloned.functionalRequirements.length > 0) {
       setAnalysis(projectToAnalysis(cloned));
@@ -350,10 +365,28 @@ export default function CreateProject() {
     });
   };
 
+  const addCustomUser = () => {
+    const role = newUserRole.trim();
+    if (!role) return;
+    setIdea((prev) => {
+      const exists = (prev.additionalUsers || []).some((item) => item.toLowerCase() === role.toLowerCase());
+      return exists ? prev : { ...prev, additionalUsers: [...(prev.additionalUsers || []), role] };
+    });
+    setNewUserRole('');
+  };
+
   const handleAnalyze = async (modeOverride?: AIMode) => {
     const modeToUse = modeOverride || effectiveMode;
     if (idea.description.trim().length < 10) {
       setFormError('Please describe your project idea in a sentence or two (at least 10 characters).');
+      return;
+    }
+    if (!idea.techStackMode) {
+      setFormError('Choose whether you want to specify a technology stack or ask AI to recommend options.');
+      return;
+    }
+    if (idea.techStackMode === 'specified' && !idea.techStackPreference?.trim()) {
+      setFormError('Enter the technologies you want to use, or choose “Recommend options” for AI suggestions.');
       return;
     }
     setFormError('');
@@ -592,11 +625,95 @@ export default function CreateProject() {
                   className={INPUT_CLS}
                 />
               )}
+              <div className="mt-3">
+                <label htmlFor="idea-custom-role" className="block text-xs font-semibold text-[#09192F] dark:text-slate-200">
+                  Add any other user roles
+                </label>
+                <div className="mt-1.5 flex gap-2">
+                  <input
+                    id="idea-custom-role"
+                    type="text"
+                    value={newUserRole}
+                    onChange={(e) => setNewUserRole(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCustomUser();
+                      }
+                    }}
+                    placeholder="e.g., Parents, Lab Technicians, School Coordinators"
+                    className={INPUT_CLS}
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomUser}
+                    className="mt-1.5 inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border border-[#EBEAE6] px-3 text-xs font-semibold text-[#09192F] hover:bg-[#F7F7F5] dark:border-slate-500/75 dark:text-white"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add
+                  </button>
+                </div>
+                {(idea.additionalUsers || []).length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {(idea.additionalUsers || []).map((role) => (
+                      <span key={role} className="inline-flex items-center gap-1 rounded-lg border border-[#F7CE8A] bg-[#FFF8EB] px-2.5 py-1 text-xs font-medium text-[#09192F] dark:text-amber-100">
+                        {role}
+                        <button
+                          type="button"
+                          onClick={() => setIdea((prev) => ({ ...prev, additionalUsers: (prev.additionalUsers || []).filter((item) => item !== role) }))}
+                          aria-label={`Remove ${role}`}
+                          className="rounded p-0.5 hover:bg-amber-100 dark:hover:bg-amber-800"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
+
+            <fieldset>
+              <legend className="block text-xs font-semibold text-[#09192F] dark:text-slate-200">
+                4. Which technology stack should the SRS use?
+              </legend>
+              <p className="mt-1 text-xs text-[#5B6472] dark:text-slate-400">
+                Your choice is carried into the SRS. AI only recommends a stack if you choose that option.
+              </p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {([
+                  ['specified', 'I’ll specify the stack'],
+                  ['recommend', 'Recommend options for me'],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={idea.techStackMode === value}
+                    onClick={() => setIdea((prev) => ({ ...prev, techStackMode: value }))}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
+                      idea.techStackMode === value
+                        ? 'border-[#F7CE8A] bg-[#FFF8EB] text-[#09192F] dark:border-amber-600 dark:bg-amber-900/40 dark:text-amber-100'
+                        : 'border-[#EBEAE6] bg-[#F7F7F5] text-[#5B6472] hover:bg-white dark:border-slate-500/75 dark:bg-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {idea.techStackMode === 'specified' && (
+                <textarea
+                  id="idea-tech-stack"
+                  rows={2}
+                  value={idea.techStackPreference || ''}
+                  onChange={(e) => setIdea((prev) => ({ ...prev, techStackPreference: e.target.value }))}
+                  placeholder="e.g., Raspberry Pi 5, Python, Flask, SQLite"
+                  className={TEXTAREA_CLS}
+                />
+              )}
+            </fieldset>
 
             <div>
               <label htmlFor="idea-purpose" className="block text-xs font-semibold text-[#09192F] dark:text-slate-200">
-                4. What is the main purpose of this project?{' '}
+                5. What is the main purpose of this project?{' '}
                 <span className="font-normal text-[#8C93A0]">(optional)</span>
               </label>
               <input
@@ -611,7 +728,7 @@ export default function CreateProject() {
 
             <div>
               <label htmlFor="idea-extra" className="block text-xs font-semibold text-[#09192F] dark:text-slate-200">
-                5. Additional information{' '}
+                6. Additional information{' '}
                 <span className="font-normal text-[#8C93A0]">(optional)</span>
               </label>
               <textarea
@@ -628,7 +745,7 @@ export default function CreateProject() {
           <div className="mt-7 flex flex-col items-stretch justify-between gap-3 border-t border-[#EBEAE6] pt-5 sm:flex-row sm:items-center dark:border-slate-600/80">
             <span className="text-xs text-[#5B6472] dark:text-slate-400">
               {effectiveMode === 'live'
-                ? 'No technical choices needed — Gemini AI recommends your stack automatically.'
+                ? 'Choose your own stack or explicitly ask Gemini for recommendations.'
                 : 'Demo Mode active — generates an offline starter analysis with no API call.'}
             </span>
             <button
@@ -654,7 +771,7 @@ export default function CreateProject() {
           </h2>
           <p className="mt-1.5 text-sm text-[#5B6472] dark:text-slate-400">
             {effectiveMode === 'live'
-              ? 'SpecCraft AI is acting as your software architect to plan the best stack and requirements.'
+              ? 'SpecCraft AI is structuring roles and requirements around your technology choice.'
               : 'Preparing your offline demo analysis and starter SRS structure.'}
           </p>
 

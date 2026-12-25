@@ -162,6 +162,11 @@ async function createApp() {
     const mainPurpose = clampString(req.body?.mainPurpose, 1000);
     const additionalInfo = clampString(req.body?.additionalInfo, 2000);
     const otherUser = clampString(req.body?.otherUser, 200);
+    const additionalUsers = Array.isArray(req.body?.additionalUsers)
+      ? req.body.additionalUsers.slice(0, 20).map((u: unknown) => clampString(u, 100)).filter(Boolean)
+      : [];
+    const techStackMode = req.body?.techStackMode === 'specified' ? 'specified' : 'recommend';
+    const techStackPreference = clampString(req.body?.techStackPreference, 1000);
     const targetUsers = Array.isArray(req.body?.targetUsers)
       ? req.body.targetUsers
           .slice(0, 12)
@@ -171,6 +176,10 @@ async function createApp() {
 
     if (description.length < 10) {
       res.status(400).json({ error: 'Please describe your project idea in at least 10 characters.' });
+      return;
+    }
+    if (techStackMode === 'specified' && !techStackPreference) {
+      res.status(400).json({ error: 'Please enter the technology stack you want to use.' });
       return;
     }
 
@@ -185,6 +194,7 @@ async function createApp() {
     const audienceText = [
       ...targetUsers.filter((u: string) => u !== 'Other'),
       otherUser,
+      ...additionalUsers,
     ]
       .filter(Boolean)
       .join(', ');
@@ -195,8 +205,10 @@ async function createApp() {
         store: false,
         system_instruction: [
           'You are SpecCraft AI acting as a Senior Software Architect, Business Analyst, System Designer, Technical Consultant, and Software Requirement Engineer.',
-          'Your user may be a beginner or student who only has a project idea. Do NOT expect them to know technical choices.',
-          'Analyze their idea deeply and make smart, PROJECT-SPECIFIC technology recommendations tailored to the real scale and domain. Do NOT recommend the exact same stack for every project and do NOT overengineer small projects (for example, suggest simple SQLite/Supabase/static hosting for tiny prototypes, PostgreSQL for relational transactional apps like food delivery/banking/college portals, MongoDB/Firestore for flexible real-time catalogs, Python/FastAPI for ML/data apps, React Native/Flutter for mobile-first apps).',
+          'Respect the project owner’s chosen technology-stack mode. When they provide a stack, preserve it exactly and do not substitute or add technologies as decisions. Explain compatibility concerns and ask before proposing a change. Recommend a stack only when they explicitly choose recommendations.',
+          techStackMode === 'recommend'
+            ? 'The project owner explicitly requested recommendations. Give project-specific options matched to the project scale and domain; label them as recommendations, explain trade-offs, and avoid overengineering.'
+            : 'The project owner specified a stack. Use only those technologies in architecture and software requirements. Any other technology must be marked as an open question, never silently selected.',
           'For every recommendation, explain in simple English: purpose, why you selected it for this project, whether it is Essential or Optional, and a simpler alternative. Never claim a technology is mandatory when it is only one valid option.',
           'Write testable functional requirements using "The system shall..." phrasing and measurable non-functional targets.',
           'Clearly place assumptions inside the assumptions array instead of inventing confirmed business rules. Report any conflicting requirements inside conflictsDetected and only ask 2-4 simple non-technical follow-up questions in followUpQuestions.',
@@ -205,6 +217,9 @@ async function createApp() {
           `Project Name: ${projectName || 'Infer a suitable name from the idea'}`,
           `Project Description: ${description}`,
           audienceText ? `Target Users: ${audienceText}` : 'Target Users: Infer from the description',
+          techStackMode === 'specified'
+            ? `Owner-selected technology stack (must be preserved): ${techStackPreference}`
+            : 'Technology stack mode: The owner explicitly requested recommendations. Clearly label proposed technologies as recommendations.',
           mainPurpose ? `Main Purpose: ${mainPurpose}` : '',
           additionalInfo ? `Additional Information: ${additionalInfo}` : '',
         ]

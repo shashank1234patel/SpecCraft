@@ -356,7 +356,7 @@ type RawFullProjectAnalysis = Omit<Partial<FullProjectAnalysis>, 'recommendation
 };
 
 function normalizeFullAnalysis(raw: RawFullProjectAnalysis, input: FullProjectIdeaInput): FullProjectAnalysis {
-  const recommendations: TechRecommendationItem[] = Array.isArray(raw.recommendations)
+  const generatedRecommendations: TechRecommendationItem[] = Array.isArray(raw.recommendations)
     ? raw.recommendations
         .filter((item) => item && typeof item === 'object' && item.technology)
         .map((item) => ({
@@ -369,6 +369,39 @@ function normalizeFullAnalysis(raw: RawFullProjectAnalysis, input: FullProjectId
           simplerAlternative: String(item.simplerAlternative || 'Managed or low-code alternative if scope stays small.').trim(),
         }))
     : [];
+  const requestedStack = input.techStackMode === 'specified' ? input.techStackPreference?.trim() || '' : '';
+  const recommendations: TechRecommendationItem[] = requestedStack
+    ? [{
+        id: makeId('tech'),
+        layer: 'User-selected stack',
+        technology: requestedStack,
+        purpose: 'Technology choices provided by the project owner.',
+        whySelected: 'Preserved as requested. SpecCraft will not replace these choices.',
+        essential: 'Essential',
+        simplerAlternative: 'No alternative selected by the project owner.',
+      }]
+    : generatedRecommendations;
+  const selectedRoles = [
+    ...input.targetUsers.filter((user) => user !== 'Other'),
+    input.otherUser || '',
+    ...(input.additionalUsers || []),
+  ].map((name) => name.trim()).filter(Boolean);
+  const generatedRoles = Array.isArray(raw.userRoles)
+    ? raw.userRoles.filter((role) => role && role.name).map((role) => ({
+        name: String(role.name).trim(),
+        responsibilities: String(role.responsibilities || '').trim(),
+        permissions: String(role.permissions || '').trim(),
+      }))
+    : [];
+  const roleNames = new Set(generatedRoles.map((role) => role.name.toLowerCase()));
+  const userRoles = [
+    ...generatedRoles,
+    ...selectedRoles.filter((name) => !roleNames.has(name.toLowerCase())).map((name) => ({
+      name,
+      responsibilities: `Use the workflows assigned to ${name}.`,
+      permissions: `Access only the features and records allowed for ${name}.`,
+    })),
+  ];
 
   return {
     projectName: String(raw.projectName || input.projectName || 'Untitled Project').trim(),
@@ -383,18 +416,10 @@ function normalizeFullAnalysis(raw: RawFullProjectAnalysis, input: FullProjectId
     scopeExcluded: asStringArray(raw.scopeExcluded),
     targetAudience: String(
       raw.targetAudience ||
-        [...input.targetUsers.filter((u) => u !== 'Other'), input.otherUser || ''].filter(Boolean).join(', ') ||
+        [...input.targetUsers.filter((u) => u !== 'Other'), input.otherUser || '', ...(input.additionalUsers || [])].filter(Boolean).join(', ') ||
         'General application users'
     ).trim(),
-    userRoles: Array.isArray(raw.userRoles)
-      ? raw.userRoles
-          .filter((r) => r && r.name)
-          .map((r) => ({
-            name: String(r.name).trim(),
-            responsibilities: String(r.responsibilities || '').trim(),
-            permissions: String(r.permissions || '').trim(),
-          }))
-      : [],
+    userRoles,
     mainFeatures: asStringArray(raw.mainFeatures),
     functionalRequirements: Array.isArray(raw.functionalRequirements)
       ? raw.functionalRequirements
@@ -423,9 +448,13 @@ function normalizeFullAnalysis(raw: RawFullProjectAnalysis, input: FullProjectId
     apiIntegrationsNotes: String(raw.apiIntegrationsNotes || '').trim(),
     authenticationRequirements: String(raw.authenticationRequirements || '').trim(),
     securityRequirements: asStringArray(raw.securityRequirements),
-    systemArchitecture: String(raw.systemArchitecture || '').trim(),
+    systemArchitecture: requestedStack
+      ? `Use the project owner's selected technology stack: ${requestedStack}. Do not substitute technologies without approval.`
+      : String(raw.systemArchitecture || '').trim(),
     hardwareRequirements: String(raw.hardwareRequirements || '').trim(),
-    softwareRequirements: String(raw.softwareRequirements || '').trim(),
+    softwareRequirements: requestedStack
+      ? `Use the project owner's selected technologies: ${requestedStack}. Confirm any compatibility gaps with the owner before changing the stack.`
+      : String(raw.softwareRequirements || '').trim(),
     networkRequirements: String(raw.networkRequirements || 'Broadband internet connection with HTTPS/TLS 1.2+ support.').trim(),
     browserSupport: String(raw.browserSupport || 'Latest versions of Chrome, Edge, Firefox, and Safari.').trim(),
     operatingSystems: String(raw.operatingSystems || 'Windows, macOS, Linux, iOS, and Android.').trim(),
@@ -445,7 +474,7 @@ function offlineAnalyzeFullProject(input: FullProjectIdeaInput): FullProjectAnal
   const isData = /ai|ml|machine learning|analytics|prediction|data science|python|recommend/.test(combined);
   const isEcommerce = /shop|store|ecommerce|e-commerce|cart|product|sell|buy/.test(combined);
 
-  const audience = [...input.targetUsers.filter((u) => u !== 'Other'), input.otherUser || '']
+  const audience = [...input.targetUsers.filter((u) => u !== 'Other'), input.otherUser || '', ...(input.additionalUsers || [])]
     .filter(Boolean)
     .join(', ');
 
@@ -716,9 +745,10 @@ function offlineAnalyzeFullProject(input: FullProjectIdeaInput): FullProjectAnal
         : 'Access and manage permitted personal or assigned records.',
   }));
 
-  if (input.otherUser?.trim()) {
+  for (const extraRole of [input.otherUser || '', ...(input.additionalUsers || [])].map((role) => role.trim()).filter(Boolean)) {
+    if (roles.some((role) => role.name.toLowerCase() === extraRole.toLowerCase())) continue;
     roles.push({
-      name: input.otherUser.trim(),
+      name: extraRole,
       responsibilities: 'Perform specialized workflows defined for this user group.',
       permissions: 'Scoped access matching assigned duties.',
     });

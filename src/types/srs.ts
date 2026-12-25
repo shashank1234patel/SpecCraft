@@ -103,9 +103,12 @@ export interface FullProjectIdeaInput {
   projectName: string;
   description: string;
   targetUsers: string[];
+  additionalUsers?: string[];
   otherUser?: string;
   mainPurpose?: string;
   additionalInfo?: string;
+  techStackMode?: 'specified' | 'recommend';
+  techStackPreference?: string;
 }
 
 export interface FullProjectAnalysis {

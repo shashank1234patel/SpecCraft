@@ -1,4 +1,4 @@
-import { Copy, Download, FileText, Trash2 } from 'lucide-react';
+import { Copy, Download, Eye, FileText, Trash2 } from 'lucide-react';
 import type { SRSDocument } from '../types/srs';
 import { formatShortDate } from '../utils/formatDate';
 import { StatusText } from './StatusText';
@@ -9,6 +9,7 @@ interface DocumentCardProps {
   onDownload: (doc: SRSDocument) => void;
   onDelete: (doc: SRSDocument) => void;
   onDuplicate?: (doc: SRSDocument) => void;
+  onPreview?: (doc: SRSDocument) => void;
 }
 
 export function DocumentCard({
@@ -17,6 +18,7 @@ export function DocumentCard({
   onDownload,
   onDelete,
   onDuplicate,
+  onPreview,
 }: DocumentCardProps) {
   const iconTone =
     document.status === 'Completed'
@@ -71,6 +73,17 @@ export function DocumentCard({
         </button>
 
         <div className="flex items-center gap-1">
+          {onPreview && (
+            <button
+              type="button"
+              onClick={() => onPreview(document)}
+              aria-label={`Preview ${document.projectName}`}
+              title="Preview details"
+              className="rounded-lg p-1.5 text-[#5B6472] transition-colors hover:bg-[#F3F2EE] hover:text-[#09192F] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+            >
+              <Eye className="h-4 w-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onDownload(document)}
